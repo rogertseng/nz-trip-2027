@@ -114,8 +114,34 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 .maptitle{position:absolute;left:0;right:0;top:6px;text-align:center;align-items:center;margin:0;display:flex;flex-direction:column;line-height:1.25;pointer-events:none}
 .maptitle b{font-size:14px}
 .maptitle span{font-family:var(--display);font-size:13px;letter-spacing:.04em;color:var(--muted)}
-.maptoggle{flex:none;align-self:center;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;padding:4px 8px;font:500 12px/1.3 var(--body);cursor:pointer;white-space:nowrap}
-.mapbar.min{display:none}
+body{position:relative}
+.hdr{position:absolute;top:0;left:0;right:0;z-index:2;will-change:transform}
+.slide{padding-top:var(--hdr,430px)}
+.crit,#car{cursor:pointer}
+.crit{transform-box:fill-box;transform-origin:50% 60%}
+.rays,.drift{transform-box:fill-box;transform-origin:center}
+.node .star{display:none}
+.node.seen .star{display:block}
+.node.seen .dot{display:none}
+@keyframes bob{from{transform:translateY(-1.6px)}to{transform:translateY(1.8px)}}
+@keyframes floaty{from{transform:translate(-2px,-3px)}to{transform:translate(2px,3px)}}
+@keyframes rock{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes fly{0%{transform:translate(-5px,2px) rotate(-4deg)}50%{transform:translate(4px,-4px) rotate(3deg)}100%{transform:translate(-5px,2px) rotate(-4deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.5) rotate(-12deg)}60%{transform:scale(1.25) rotate(10deg)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: no-preference){
+.crit.bob{animation:bob 2.4s ease-in-out infinite alternate}
+.crit.float{animation:floaty 4.5s ease-in-out infinite alternate}
+.crit.rock{animation:rock 2.8s ease-in-out infinite alternate}
+.crit.fly{animation:fly 5s ease-in-out infinite}
+.crit.spin{animation:spin 14s linear infinite;transform-origin:center}
+.rays{animation:spin 30s linear infinite}
+.drift{animation:drift 11s ease-in-out infinite alternate}
+.crit.pop{animation:pop .7s ease-out}
+}
+.factbub{position:absolute;z-index:3;max-width:min(240px,70%);background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.45;box-shadow:0 3px 10px rgba(0,0,0,.22);pointer-events:none;transform:translate(-50%,-100%)}
+.maptitle em{font-style:normal;font-size:11px;color:var(--muted)}
 .mappick{flex:none;display:flex;gap:6px;align-items:center;background:var(--accent-soft);border-bottom:1px solid var(--line);padding:6px max(var(--gr), calc((100% - 680px) / 2 + 16px)) 6px max(var(--gl), calc((100% - 680px) / 2 + 16px));overflow-x:auto;scrollbar-width:none}
 .mappick::-webkit-scrollbar{display:none}
 .mappick b{font-size:13px;white-space:nowrap;margin-right:auto}
@@ -139,13 +165,14 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
-<section class="mapbar" id="mapbar" aria-label="路線圖"><div id="mapHost"></div><p class="maptitle"><b>紐西蘭南島自駕 16 天</b><span>2027.04.16 – 05.01</span></p></section>
+<div class="hdr" id="hdr">
+<section class="mapbar" id="mapbar" aria-label="路線圖"><div id="mapHost"></div><p class="maptitle"><b>紐西蘭南島自駕 16 天</b><span>2027.04.16 – 05.01</span><em id="seenCount"></em></p><div class="factbub" id="factBub" hidden></div></section>
 <div class="mappick" id="mapPick" hidden></div>
 <nav class="daterow" aria-label="選擇日期">
   <button class="chip infochip" id="infoBtn" type="button"><i>資訊</i><small>&nbsp;</small></button>
   <div class="strip" id="strip"></div>
-  <button type="button" class="maptoggle" id="mapToggle" aria-expanded="true">收起<br>地圖</button>
 </nav>
+</div>
 <main class="swiper" id="swiper"></main>
 
 <script>
@@ -385,7 +412,7 @@ function routeMap() {
   const mt = (x, y, s) => `<path d="M${f(x - 9 * s)},${f(y + 5 * s)}Q${f(x - 4 * s)},${f(y - 6 * s)} ${f(x)},${f(y - 13 * s)}Q${f(x + 4 * s)},${f(y - 6 * s)} ${f(x + 9 * s)},${f(y + 5 * s)}Z" fill="var(--rock)" ${INK}/><path d="M${f(x)},${f(y - 13 * s)}Q${f(x + 4 * s)},${f(y - 6 * s)} ${f(x + 9 * s)},${f(y + 5 * s)}L${f(x + 1.5 * s)},${f(y + 5 * s)}Q${f(x + 2.5 * s)},${f(y - 4 * s)} ${f(x)},${f(y - 13 * s)}Z" fill="var(--rock2)"/><path d="M${f(x - 3.4 * s)},${f(y - 5.6 * s)}Q${f(x - 1.6 * s)},${f(y - 9.8 * s)} ${f(x)},${f(y - 13 * s)}Q${f(x + 1.6 * s)},${f(y - 9.8 * s)} ${f(x + 3.4 * s)},${f(y - 5.6 * s)}l${f(-1.7 * s)},${f(-1.5 * s)}l${f(-1.7 * s)},${f(2 * s)}l${f(-1.7 * s)},${f(-2 * s)}Z" fill="var(--snow)" ${INK} stroke-width=".8"/>`;
   const tree = (x, y, c) => `<path d="M${f(x)},${f(y)}v5" ${INK}/><circle cx="${f(x)}" cy="${f(y - 2)}" r="4" fill="var(--${c})" ${INK}/>`;
   const pine = (x, y) => `<path d="M${f(x)},${f(y + 2)}v4" ${INK}/><path d="M${f(x - 4)},${f(y + 2.5)}L${f(x)},${f(y - 7)}L${f(x + 4)},${f(y + 2.5)}Z" fill="var(--fjordtree)" ${INK}/>`;
-  const sheep = (x, y) => `<path d="M${f(x - 3)},${f(y + 3.5)}v3M${f(x + 2.5)},${f(y + 3.5)}v3" ${INK}/><ellipse cx="${f(x)}" cy="${f(y)}" rx="6" ry="4.4" fill="var(--snow)" ${INK}/><circle cx="${f(x + 5.6)}" cy="${f(y - 1.6)}" r="2.5" fill="var(--ink2)"/>`;
+  const sheep = (x, y) => `<g class="crit" data-fact="咩～紐西蘭的羊比人多好幾倍。"><path d="M${f(x - 3)},${f(y + 3.5)}v3M${f(x + 2.5)},${f(y + 3.5)}v3" ${INK}/><ellipse cx="${f(x)}" cy="${f(y)}" rx="6" ry="4.4" fill="var(--snow)" ${INK}/><circle cx="${f(x + 5.6)}" cy="${f(y - 1.6)}" r="2.5" fill="var(--ink2)"/></g>`;
   const items = [];
   const add = (lon, lat, fn, ...a) => { const [x, y] = PX(lon, lat); items.push([y, fn(x, y, ...a)]); };
   [[171.9,-42.6,.8],[171.62,-42.78,1],[171.3,-43.02,.9],[171.05,-43.15,1.1],[170.8,-43.3,1],[170.55,-43.44,1.15],[170.36,-43.74,1],[169.85,-43.87,1.1],[169.6,-44.07,1],[169.47,-44.32,.9],[168.95,-44.4,1.1],[168.6,-44.62,1],[168.3,-44.86,1.05],[167.95,-45.0,1],[167.65,-45.3,1.1],[167.3,-45.62,1],[167.1,-45.92,.9],[173.5,-42.18,.85],[173.25,-42.38,.8],[173.72,-41.95,.7],[172.62,-41.32,.8],[172.4,-41.72,.85],[172.72,-42.22,.8],[172.2,-42.55,.75],[168.84,-45.12,.75],[169.95,-45.52,.6]].forEach(m => add(m[0], m[1], mt, m[2]));
@@ -395,49 +422,49 @@ function routeMap() {
   [[168.9,-44.88],[169.34,-44.8],[171.22,-44.26],[169.55,-45.32],[170.3,-45.74],[172.4,-43.4]].forEach((t, i) => add(t[0], t[1], tree, 'a' + (i % 3 + 1)));
   [[170.36,-45.42],[168.55,-46.06],[172.92,-41.92],[171.38,-44.66],[169.0,-45.82],[171.25,-43.58]].forEach(t => add(t[0], t[1], sheep));
   // Aoraki / Mount Cook, the tallest one, with a little flag
-  { const [x, y] = PX(170.14, -43.6); items.push([y + 1, mt(x, y, 1.7) + `<path d="M${f(x)},${f(y - 22)}v-9" ${INK}/><path d="M${f(x)},${f(y - 31)}l8,2.5l-8,2.5Z" fill="var(--a2)" ${INK} stroke-width=".8"/>`]); }
+  { const [x, y] = PX(170.14, -43.6); items.push([y + 1, `<g class="crit" data-fact="庫克山 Aoraki：海拔 3,724 公尺，紐西蘭最高峰。">` + mt(x, y, 1.7) + `<path d="M${f(x)},${f(y - 22)}v-9" ${INK}/><path d="M${f(x)},${f(y - 31)}l8,2.5l-8,2.5Z" fill="var(--a2)" ${INK} stroke-width=".8"/></g>`]); }
   // kiwi
-  { const [x, y] = PX(169.5, -46.0); items.push([y, `<path d="M${f(x - 2)},${f(y + 5)}v4M${f(x + 3)},${f(y + 5)}v4" ${INK}/><ellipse cx="${f(x)}" cy="${f(y)}" rx="7.5" ry="6" fill="var(--kiwi)" ${INK}/><circle cx="${f(x + 6.5)}" cy="${f(y - 3.5)}" r="3.4" fill="var(--kiwi)" ${INK}/><path d="M${f(x + 9.5)},${f(y - 3)}l8,4.5" ${INK} stroke="var(--sun)" stroke-width="1.6"/><circle cx="${f(x + 7.4)}" cy="${f(y - 4.2)}" r=".8" fill="var(--ink2)"/>`]); }
+  { const [x, y] = PX(169.5, -46.0); items.push([y, `<g class="crit" data-fact="奇異鳥：紐西蘭國鳥，不會飛，晚上才出來找蟲吃。"><path d="M${f(x - 2)},${f(y + 5)}v4M${f(x + 3)},${f(y + 5)}v4" ${INK}/><ellipse cx="${f(x)}" cy="${f(y)}" rx="7.5" ry="6" fill="var(--kiwi)" ${INK}/><circle cx="${f(x + 6.5)}" cy="${f(y - 3.5)}" r="3.4" fill="var(--kiwi)" ${INK}/><path d="M${f(x + 9.5)},${f(y - 3)}l8,4.5" ${INK} stroke="var(--sun)" stroke-width="1.6"/><circle cx="${f(x + 7.4)}" cy="${f(y - 4.2)}" r=".8" fill="var(--ink2)"/></g>`]); }
   // Larnach Castle on the Otago Peninsula
-  { const [x, y] = PX(170.95, -45.8); items.push([y, `<path d="M${f(x - 6)},${f(y + 4)}v-8h2v-2h2v2h4v-2h2v2h2v8Z" fill="var(--stone)" ${INK}/><path d="M${f(x - 1)},${f(y + 4)}v-4h3v4" fill="var(--ink2)"/><path d="M${f(x)},${f(y - 6)}v-6" ${INK}/><path d="M${f(x)},${f(y - 12)}l5,1.8l-5,1.8Z" fill="var(--a2)"/>`]); }
+  { const [x, y] = PX(170.95, -45.8); items.push([y, `<g class="crit" data-fact="拉奈克城堡：紐西蘭唯一的城堡，1871 年開始興建。"><path d="M${f(x - 6)},${f(y + 4)}v-8h2v-2h2v2h4v-2h2v2h2v8Z" fill="var(--stone)" ${INK}/><path d="M${f(x - 1)},${f(y + 4)}v-4h3v4" fill="var(--ink2)"/><path d="M${f(x)},${f(y - 6)}v-6" ${INK}/><path d="M${f(x)},${f(y - 12)}l5,1.8l-5,1.8Z" fill="var(--a2)"/></g>`]); }
   // grapes in Marlborough
-  { const [x, y] = PX(173.72, -41.6); items.push([y, `<path d="M${f(x)},${f(y - 7)}q3,-4 7,-3" fill="none" ${INK} stroke="var(--fjordtree)" stroke-width="1.6"/>` + [[-3,-4],[1,-4],[5,-4],[-1,-0.5],[3,-0.5],[1,3]].map(o => `<circle cx="${f(x + o[0])}" cy="${f(y + o[1])}" r="2.4" fill="var(--grape)" ${INK} stroke-width=".7"/>`).join('')]); }
+  { const [x, y] = PX(173.72, -41.6); items.push([y, `<g class="crit" data-fact="馬爾堡：紐西蘭最大的葡萄酒產區，白蘇維濃最有名。"><path d="M${f(x)},${f(y - 7)}q3,-4 7,-3" fill="none" ${INK} stroke="var(--fjordtree)" stroke-width="1.6"/>` + [[-3,-4],[1,-4],[5,-4],[-1,-0.5],[3,-0.5],[1,3]].map(o => `<circle cx="${f(x + o[0])}" cy="${f(y + o[1])}" r="2.4" fill="var(--grape)" ${INK} stroke-width=".7"/>`).join('') + `</g>`]); }
   const scenery = items.sort((a, b) => a[0] - b[0]).map(i => i[1]).join('');
   // things in the sea
   const at = (lon, lat) => PX(lon, lat);
   const [wx, wy] = at(174.02, -42.92), [gx, gy] = at(171.55, -45.5), [bx, by] = at(171.0, -45.4), [rx, ry] = at(171.12, -42.12), [jx, jy] = at(170.3, -42.55), [dx, dy] = at(173.45, -44.1), [hx, hy] = at(173.75, -43.25), [sx, sy] = at(168.38, -45.2);
-  const seaLife = `<path d="M${f(wx - 14)},${f(wy + 9)}q7,-6 14,0t14,0" fill="none" stroke="var(--wave)" stroke-width="2" stroke-linecap="round"/><path d="M${f(wx)},${f(wy + 8)}c0,-8 0,-12 -9,-17c6,-1 9,1 9,6c0,-5 3,-7 9,-6c-9,5 -9,9 -9,17Z" fill="var(--whale)" ${INK}/><path d="M${f(wx)},${f(wy - 14)}q-4,-6 -8,-5M${f(wx)},${f(wy - 14)}q4,-6 8,-5M${f(wx)},${f(wy - 14)}v-7" fill="none" stroke="var(--lake)" stroke-width="1.6" stroke-linecap="round"/>`
-    + `<ellipse cx="${f(gx)}" cy="${f(gy)}" rx="5.2" ry="7.8" fill="var(--whale)" ${INK}/><ellipse cx="${f(gx + 1)}" cy="${f(gy + 1.6)}" rx="2.9" ry="5.2" fill="var(--snow)"/><path d="M${f(gx + 4)},${f(gy - 4.5)}l5.5,1.6l-5.5,1.6Z" fill="var(--sun)" ${INK} stroke-width=".7"/><circle cx="${f(gx + 1.6)}" cy="${f(gy - 4.2)}" r=".8" fill="var(--snow)"/>`
-    + [[0,0,3.6],[6.5,1.5,3],[3,5,2.6]].map(o => `<circle cx="${f(bx + o[0])}" cy="${f(by + o[1])}" r="${o[2]}" fill="var(--stone)" ${INK} stroke-width=".8"/>`).join('')
-    + [[0,7,9],[0,3.5,8],[0,0,8.5],[0,-3.5,7]].map((o, i) => `<ellipse cx="${f(rx + o[0])}" cy="${f(ry + o[1])}" rx="${o[2]}" ry="2.6" fill="var(--${i % 2 ? 'sand' : 'stone'})" ${INK} stroke-width=".8"/>`).join('')
-    + `<path d="M${f(jx)},${f(jy - 9)}c7,3 8,12 0,17c-8,-5 -7,-14 0,-17Z" fill="var(--jade)" ${INK}/><path d="M${f(jx)},${f(jy + 3)}c-4,-2 -3,-8 1,-7c3,1 2,5 -1,4" fill="none" stroke="var(--snow)" stroke-width="1.2" stroke-linecap="round"/>`
-    + `<path d="M${f(dx - 10)},${f(dy + 4)}q9,-16 20,-2q-4,-2 -7,0q-5,-7 -13,2Z" fill="var(--lake)" ${INK}/><path d="M${f(dx - 13)},${f(dy + 6)}q6.5,-5 13,0t13,0" fill="none" stroke="var(--wave)" stroke-width="1.8" stroke-linecap="round"/>`
-    + `<path d="M${f(hx - 4)},${f(hy + 9)}h8v5h-8Z" fill="var(--kiwi)" ${INK}/><path d="M${f(hx - 5)},${f(hy + 9)}L${f(hx - 9)},${f(hy - 3)}M${f(hx + 5)},${f(hy + 9)}L${f(hx + 9)},${f(hy - 3)}" ${INK} stroke-width=".7"/><path d="M${f(hx - 11)},${f(hy - 6)}a11,12 0 1 1 22,0q-5,8 -11,8t-11,-8Z" fill="var(--a2)" ${INK}/><path d="M${f(hx - 4)},${f(hy - 17.5)}q-4,9 0,19.5h8q4,-10.5 0,-19.5Z" fill="var(--sun)"/><path d="M${f(hx - 11)},${f(hy - 6)}a11,12 0 1 1 22,0q-5,8 -11,8t-11,-8Z" fill="none" ${INK}/>`
-    + `<path d="M${f(sx - 7)},${f(sy + 1)}h14l-2,4h-10Z" fill="var(--snow)" ${INK} stroke-width=".8"/><path d="M${f(sx - 1)},${f(sy + 1)}v-6h3v6" fill="var(--a2)" ${INK} stroke-width=".8"/><circle cx="${f(sx + 3.5)}" cy="${f(sy - 8)}" r="1.8" fill="var(--cloud)" ${INK} stroke-width=".6"/>`
-    + `<path d="M330,378h28l-5,9h-18Z" fill="var(--a2)" ${INK}/><path d="M344,376v-24l13,22Z" fill="var(--cloud)" ${INK}/><path d="M342,376v-19l-10,18Z" fill="var(--sun)" ${INK}/><path d="M318,394q7,-6 14,0t14,0t14,0" fill="none" stroke="var(--wave)" stroke-width="2" stroke-linecap="round"/>`
+  const seaLife = `<g class="crit bob" data-fact="抹香鯨：凱庫拉外海有深海峽谷，全年都看得到。">` + `<path d="M${f(wx - 14)},${f(wy + 9)}q7,-6 14,0t14,0" fill="none" stroke="var(--wave)" stroke-width="2" stroke-linecap="round"/><path d="M${f(wx)},${f(wy + 8)}c0,-8 0,-12 -9,-17c6,-1 9,1 9,6c0,-5 3,-7 9,-6c-9,5 -9,9 -9,17Z" fill="var(--whale)" ${INK}/><path d="M${f(wx)},${f(wy - 14)}q-4,-6 -8,-5M${f(wx)},${f(wy - 14)}q4,-6 8,-5M${f(wx)},${f(wy - 14)}v-7" fill="none" stroke="var(--lake)" stroke-width="1.6" stroke-linecap="round"/>` + `</g>`
+    + `<g class="crit" data-fact="小藍企鵝：世界上最小的企鵝，約 30 公分高，天黑才上岸。">` + `<ellipse cx="${f(gx)}" cy="${f(gy)}" rx="5.2" ry="7.8" fill="var(--whale)" ${INK}/><ellipse cx="${f(gx + 1)}" cy="${f(gy + 1.6)}" rx="2.9" ry="5.2" fill="var(--snow)"/><path d="M${f(gx + 4)},${f(gy - 4.5)}l5.5,1.6l-5.5,1.6Z" fill="var(--sun)" ${INK} stroke-width=".7"/><circle cx="${f(gx + 1.6)}" cy="${f(gy - 4.2)}" r=".8" fill="var(--snow)"/>` + `</g>`
+    + `<g class="crit" data-fact="摩拉基圓石：約六千萬年前在海底慢慢長成的大石球。">` + [[0,0,3.6],[6.5,1.5,3],[3,5,2.6]].map(o => `<circle cx="${f(bx + o[0])}" cy="${f(by + o[1])}" r="${o[2]}" fill="var(--stone)" ${INK} stroke-width=".8"/>`).join('') + `</g>`
+    + `<g class="crit" data-fact="千層餅岩：約三千萬年前的石灰岩，像一疊鬆餅。">` + [[0,7,9],[0,3.5,8],[0,0,8.5],[0,-3.5,7]].map((o, i) => `<ellipse cx="${f(rx + o[0])}" cy="${f(ry + o[1])}" rx="${o[2]}" ry="2.6" fill="var(--${i % 2 ? 'sand' : 'stone'})" ${INK} stroke-width=".8"/>`).join('') + `</g>`
+    + `<g class="crit" data-fact="綠玉 Pounamu：毛利人的珍寶，只產在南島。">` + `<path d="M${f(jx)},${f(jy - 9)}c7,3 8,12 0,17c-8,-5 -7,-14 0,-17Z" fill="var(--jade)" ${INK}/><path d="M${f(jx)},${f(jy + 3)}c-4,-2 -3,-8 1,-7c3,1 2,5 -1,4" fill="none" stroke="var(--snow)" stroke-width="1.2" stroke-linecap="round"/>` + `</g>`
+    + `<g class="crit bob" data-fact="賀氏海豚：世界上最小的海豚之一，只住在紐西蘭。">` + `<path d="M${f(dx - 10)},${f(dy + 4)}q9,-16 20,-2q-4,-2 -7,0q-5,-7 -13,2Z" fill="var(--lake)" ${INK}/><path d="M${f(dx - 13)},${f(dy + 6)}q6.5,-5 13,0t13,0" fill="none" stroke="var(--wave)" stroke-width="1.8" stroke-linecap="round"/>` + `</g>`
+    + `<g class="crit float" data-fact="熱氣球：坎特伯雷平原的清晨常看得到。">` + `<path d="M${f(hx - 4)},${f(hy + 9)}h8v5h-8Z" fill="var(--kiwi)" ${INK}/><path d="M${f(hx - 5)},${f(hy + 9)}L${f(hx - 9)},${f(hy - 3)}M${f(hx + 5)},${f(hy + 9)}L${f(hx + 9)},${f(hy - 3)}" ${INK} stroke-width=".7"/><path d="M${f(hx - 11)},${f(hy - 6)}a11,12 0 1 1 22,0q-5,8 -11,8t-11,-8Z" fill="var(--a2)" ${INK}/><path d="M${f(hx - 4)},${f(hy - 17.5)}q-4,9 0,19.5h8q4,-10.5 0,-19.5Z" fill="var(--sun)"/><path d="M${f(hx - 11)},${f(hy - 6)}a11,12 0 1 1 22,0q-5,8 -11,8t-11,-8Z" fill="none" ${INK}/>` + `</g>`
+    + `<g class="crit bob" data-fact="TSS 厄恩斯勞號：1912 年下水，還在燒煤的蒸汽船。">` + `<path d="M${f(sx - 7)},${f(sy + 1)}h14l-2,4h-10Z" fill="var(--snow)" ${INK} stroke-width=".8"/><path d="M${f(sx - 1)},${f(sy + 1)}v-6h3v6" fill="var(--a2)" ${INK} stroke-width=".8"/><circle cx="${f(sx + 3.5)}" cy="${f(sy - 8)}" r="1.8" fill="var(--cloud)" ${INK} stroke-width=".6"/>` + `</g>`
+    + `<g class="crit rock" data-fact="揚帆出海！東邊是一望無際的太平洋。">` + `<path d="M330,378h28l-5,9h-18Z" fill="var(--a2)" ${INK}/><path d="M344,376v-24l13,22Z" fill="var(--cloud)" ${INK}/><path d="M342,376v-19l-10,18Z" fill="var(--sun)" ${INK}/><path d="M318,394q7,-6 14,0t14,0t14,0" fill="none" stroke="var(--wave)" stroke-width="2" stroke-linecap="round"/>` + `</g>`
     + `<path d="M120,62q4,-5 8,0q4,-5 8,0M146,48q3,-4 6,0q3,-4 6,0" fill="none" ${INK}/>`;
   // more New Zealand things for the empty water: kea, albatross, fur seal, crayfish, lighthouse, hoiho, silver fern, kiwifruit, fish
   let fern = ''; { const A = [-8, 292], C = [8, 236], B = [74, 214]; fern += `<path d="M${A[0]},${A[1]}Q${C[0]},${C[1]} ${B[0]},${B[1]}" fill="none" stroke="var(--fjordtree)" stroke-width="2.2" stroke-linecap="round"/>`;
     for (let i = 1; i <= 13; i++) { const t = i / 14, u = 1 - t, x = u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], y = u * u * A[1] + 2 * u * t * C[1] + t * t * B[1], ang = Math.atan2(2 * u * (C[1] - A[1]) + 2 * t * (B[1] - C[1]), 2 * u * (C[0] - A[0]) + 2 * t * (B[0] - C[0])) * 180 / Math.PI, len = 6 + 15 * Math.sin(Math.PI * Math.min(1, t * 1.25)) * (1 - t * .35);
       [58, -58].forEach(s => { fern += `<ellipse cx="${f(len / 2)}" cy="0" rx="${f(len / 2)}" ry="2.6" transform="translate(${f(x)},${f(y)}) rotate(${f(ang + s)})" fill="var(--${i % 2 ? 'jade' : 'fjordtree'})" ${INK} stroke-width=".6"/>`; }); } }
-  const extras = fern
-    + `<g transform="translate(52,150)"><path d="M-2,-2L-16,-22Q-3,-22 6,-6Z" fill="var(--a1)" ${INK}/><path d="M-2,-2L-16,-22Q-12,-10 -6,-2Z" fill="var(--fjordtree)"/><ellipse cx="2" cy="2" rx="12" ry="6.5" transform="rotate(-18)" fill="var(--vinetree)" ${INK}/><path d="M-9,5l-10,6l9,-1Z" fill="var(--fjordtree)" ${INK} stroke-width=".8"/><circle cx="12.5" cy="-4" r="5.2" fill="var(--vinetree)" ${INK}/><path d="M16.5,-5.5q6,.5 4.5,6.5q-1.5,-3.5 -5.5,-3" fill="var(--ink2)"/><circle cx="13.6" cy="-5.2" r="1" fill="var(--ink2)"/></g>`
-    + `<g transform="translate(388,292)"><path d="M0,0Q-14,-14 -30,-8Q-16,-6 -6,4Z" fill="var(--snow)" ${INK}/><path d="M-30,-8q7,-1 11,1l-4,2Z" fill="var(--ink2)"/><path d="M4,0Q16,-15 30,-12Q18,-8 10,5Z" fill="var(--snow)" ${INK}/><path d="M30,-12q-7,0 -10,2l4,2Z" fill="var(--ink2)"/><ellipse cx="2" cy="3" rx="9" ry="4.5" fill="var(--snow)" ${INK}/><path d="M10,2l8,2.2l-8,1.6Z" fill="var(--sun)" ${INK} stroke-width=".7"/><circle cx="7" cy="1.8" r=".9" fill="var(--ink2)"/></g>`
-    + `<g transform="translate(196,88)"><ellipse cx="0" cy="8" rx="17" ry="5.5" fill="var(--stone)" ${INK}/><path d="M-14,6q2,-9 12,-8q6,-6 11,-12q5,-1 6,4q-1,4 -5,6q0,8 -6,11q-10,2 -18,-1Z" fill="var(--kiwi)" ${INK}/><path d="M-14,6l-6,-3l1,6Z" fill="var(--kiwi)" ${INK} stroke-width=".8"/><circle cx="12" cy="-9" r="1" fill="var(--ink2)"/><path d="M15,-7.5l4,-1M15,-6.5l4,.6" ${INK} stroke-width=".6"/><path d="M-26,14q5,-4.5 10,0t10,0M10,15q5,-4.5 10,0" fill="none" stroke="var(--wave)" stroke-width="1.8" stroke-linecap="round"/></g>`
-    + `<g transform="translate(400,126) rotate(-20)"><path d="M-3,-8q-8,-12 -3,-22M3,-8q8,-12 4,-22" fill="none" ${INK} stroke="var(--a2)" stroke-width="1.3"/><path d="M-6,-4l-8,-5l1,6l-3,3l8,1ZM6,-4l8,-5l-1,6l3,3l-8,1Z" fill="var(--a2)" ${INK} stroke-width=".8"/><ellipse cx="0" cy="-3" rx="6" ry="7" fill="var(--a2)" ${INK}/><path d="M-5,3h10l-1,5h-8ZM-4,8h8l-1,4h-6ZM-3,12h6l3,6h-12Z" fill="var(--a2)" ${INK} stroke-width=".8"/><circle cx="-2.4" cy="-6" r="1" fill="var(--ink2)"/><circle cx="2.4" cy="-6" r="1" fill="var(--ink2)"/></g>`
-    + (() => { const [x, y] = PX(169.86, -46.47); return `<g transform="translate(${f(x + 5)},${f(y - 2)})"><path d="M-12,-14l-9,-4M12,-14l9,-4M-12,-11h-9M12,-11h9" stroke="var(--sun)" stroke-width="1.6" stroke-linecap="round"/><path d="M-4.5,6l1.8,-16h5.4l1.8,16Z" fill="var(--snow)" ${INK}/><path d="M-3.6,-2h7.2l.5,4h-8.2Z" fill="var(--a2)"/><path d="M-3.6,-10h7.2v-4.5h-7.2Z" fill="var(--sun)" ${INK} stroke-width=".8"/><path d="M-4.6,-14.5L0,-19.5L4.6,-14.5Z" fill="var(--a2)" ${INK} stroke-width=".8"/></g>`; })()
-    + `<g transform="translate(232,412)"><ellipse cx="0" cy="9" rx="13" ry="4.5" fill="var(--stone)" ${INK}/><ellipse cx="0" cy="-1" rx="5.6" ry="8.6" fill="var(--whale)" ${INK}/><ellipse cx="1" cy="1" rx="3.1" ry="5.8" fill="var(--snow)"/><path d="M-4.6,-6.6q4.6,-3.6 9.6,-.6" fill="none" stroke="var(--sun)" stroke-width="2.2" stroke-linecap="round"/><path d="M4.4,-5.6l5.6,1.8l-5.6,1.4Z" fill="var(--a1)" ${INK} stroke-width=".7"/><circle cx="2" cy="-5.2" r=".8" fill="var(--ink2)"/></g>`
-    + `<g transform="translate(22,410)"><circle r="12" fill="var(--kiwi)" ${INK}/><circle r="10" fill="var(--vinetree)"/><circle r="3.4" fill="var(--tag)"/>` + [0,1,2,3,4,5,6,7,8,9].map(i => { const a = i * Math.PI / 5; return `<ellipse cx="${f(Math.cos(a) * 6.3)}" cy="${f(Math.sin(a) * 6.3)}" rx="1.3" ry=".7" transform="rotate(${i * 36} ${f(Math.cos(a) * 6.3)} ${f(Math.sin(a) * 6.3)})" fill="var(--ink2)"/>`; }).join('') + `</g>`
-    + `<g transform="translate(28,340)"><path d="M-9,0q9,-9 18,0q-9,8 -18,0Z" fill="var(--a1)" ${INK}/><path d="M-9,0l-6,-5v10Z" fill="var(--a1)" ${INK} stroke-width=".8"/><circle cx="5" cy="-1.2" r="1" fill="var(--ink2)"/><path d="M-14,10q5,-4.5 10,0t10,0" fill="none" stroke="var(--wave)" stroke-width="1.8" stroke-linecap="round"/></g>`;
-  const sky = `<circle cx="34" cy="44" r="16" fill="var(--sun)" ${INK}/><path d="M34,17v-7M34,78v-7M7,44h-7M68,44h-7M15,25l-5,-5M53,63l5,5M15,63l-5,5M53,25l5,-5" stroke="var(--sun)" stroke-width="3" stroke-linecap="round"/><circle cx="28.5" cy="41" r="1.5" fill="var(--ink2)"/><circle cx="39.5" cy="41" r="1.5" fill="var(--ink2)"/><path d="M28,48q6,5.5 12,0" fill="none" ${INK} stroke-width="1.4"/><circle cx="24.5" cy="46.5" r="2.2" fill="var(--a2)" opacity=".45"/><circle cx="43.5" cy="46.5" r="2.2" fill="var(--a2)" opacity=".45"/>`
-    + `<path d="M84,112a9,9 0 0 1 16,-5a8,8 0 0 1 14,2a6,6 0 0 1 3,11h-34a5,5 0 0 1 1,-8Z" fill="var(--cloud)" ${INK}/><path d="M286,40a8,8 0 0 1 14,-4a7,7 0 0 1 12,2a5,5 0 0 1 2,9h-29a4,4 0 0 1 1,-7Z" fill="var(--cloud)" ${INK}/>`
+  const extras = `<g class="crit" data-fact="銀蕨：紐西蘭的象徵，葉子背面是銀白色的。">` + fern + `</g>`
+    + `<g transform="translate(52,150)"><g class="crit fly" data-fact="啄羊鸚鵡 Kea：世界上唯一的高山鸚鵡，聰明又愛搗蛋。"><path d="M-2,-2L-16,-22Q-3,-22 6,-6Z" fill="var(--a1)" ${INK}/><path d="M-2,-2L-16,-22Q-12,-10 -6,-2Z" fill="var(--fjordtree)"/><ellipse cx="2" cy="2" rx="12" ry="6.5" transform="rotate(-18)" fill="var(--vinetree)" ${INK}/><path d="M-9,5l-10,6l9,-1Z" fill="var(--fjordtree)" ${INK} stroke-width=".8"/><circle cx="12.5" cy="-4" r="5.2" fill="var(--vinetree)" ${INK}/><path d="M16.5,-5.5q6,.5 4.5,6.5q-1.5,-3.5 -5.5,-3" fill="var(--ink2)"/><circle cx="13.6" cy="-5.2" r="1" fill="var(--ink2)"/></g></g>`
+    + `<g transform="translate(388,292)"><g class="crit fly" data-fact="皇家信天翁：翅膀張開超過 3 公尺，奧塔哥半島看得到。"><path d="M0,0Q-14,-14 -30,-8Q-16,-6 -6,4Z" fill="var(--snow)" ${INK}/><path d="M-30,-8q7,-1 11,1l-4,2Z" fill="var(--ink2)"/><path d="M4,0Q16,-15 30,-12Q18,-8 10,5Z" fill="var(--snow)" ${INK}/><path d="M30,-12q-7,0 -10,2l4,2Z" fill="var(--ink2)"/><ellipse cx="2" cy="3" rx="9" ry="4.5" fill="var(--snow)" ${INK}/><path d="M10,2l8,2.2l-8,1.6Z" fill="var(--sun)" ${INK} stroke-width=".7"/><circle cx="7" cy="1.8" r=".9" fill="var(--ink2)"/></g></g>`
+    + `<g transform="translate(196,88)"><g class="crit" data-fact="紐西蘭海狗：最愛在礁石上曬太陽，請保持 10 公尺距離。"><ellipse cx="0" cy="8" rx="17" ry="5.5" fill="var(--stone)" ${INK}/><path d="M-14,6q2,-9 12,-8q6,-6 11,-12q5,-1 6,4q-1,4 -5,6q0,8 -6,11q-10,2 -18,-1Z" fill="var(--kiwi)" ${INK}/><path d="M-14,6l-6,-3l1,6Z" fill="var(--kiwi)" ${INK} stroke-width=".8"/><circle cx="12" cy="-9" r="1" fill="var(--ink2)"/><path d="M15,-7.5l4,-1M15,-6.5l4,.6" ${INK} stroke-width=".6"/><path d="M-26,14q5,-4.5 10,0t10,0M10,15q5,-4.5 10,0" fill="none" stroke="var(--wave)" stroke-width="1.8" stroke-linecap="round"/></g></g>`
+    + `<g transform="translate(400,126) rotate(-20)"><g class="crit rock" data-fact="岩龍蝦：Kaikōura 在毛利語就是「吃龍蝦」。"><path d="M-3,-8q-8,-12 -3,-22M3,-8q8,-12 4,-22" fill="none" ${INK} stroke="var(--a2)" stroke-width="1.3"/><path d="M-6,-4l-8,-5l1,6l-3,3l8,1ZM6,-4l8,-5l-1,6l3,3l-8,1Z" fill="var(--a2)" ${INK} stroke-width=".8"/><ellipse cx="0" cy="-3" rx="6" ry="7" fill="var(--a2)" ${INK}/><path d="M-5,3h10l-1,5h-8ZM-4,8h8l-1,4h-6ZM-3,12h6l3,6h-12Z" fill="var(--a2)" ${INK} stroke-width=".8"/><circle cx="-2.4" cy="-6" r="1" fill="var(--ink2)"/><circle cx="2.4" cy="-6" r="1" fill="var(--ink2)"/></g></g>`
+    + (() => { const [x, y] = PX(169.86, -46.47); return `<g transform="translate(${f(x + 5)},${f(y - 2)})"><g class="crit" data-fact="努蓋特角燈塔：1870 年啟用，守著卡特林斯海岸。"><path d="M-12,-14l-9,-4M12,-14l9,-4M-12,-11h-9M12,-11h9" stroke="var(--sun)" stroke-width="1.6" stroke-linecap="round"/><path d="M-4.5,6l1.8,-16h5.4l1.8,16Z" fill="var(--snow)" ${INK}/><path d="M-3.6,-2h7.2l.5,4h-8.2Z" fill="var(--a2)"/><path d="M-3.6,-10h7.2v-4.5h-7.2Z" fill="var(--sun)" ${INK} stroke-width=".8"/><path d="M-4.6,-14.5L0,-19.5L4.6,-14.5Z" fill="var(--a2)" ${INK} stroke-width=".8"/></g></g>`; })()
+    + `<g transform="translate(232,412)"><g class="crit" data-fact="黃眼企鵝 Hoiho：世界上最稀有的企鵝之一。"><ellipse cx="0" cy="9" rx="13" ry="4.5" fill="var(--stone)" ${INK}/><ellipse cx="0" cy="-1" rx="5.6" ry="8.6" fill="var(--whale)" ${INK}/><ellipse cx="1" cy="1" rx="3.1" ry="5.8" fill="var(--snow)"/><path d="M-4.6,-6.6q4.6,-3.6 9.6,-.6" fill="none" stroke="var(--sun)" stroke-width="2.2" stroke-linecap="round"/><path d="M4.4,-5.6l5.6,1.8l-5.6,1.4Z" fill="var(--a1)" ${INK} stroke-width=".7"/><circle cx="2" cy="-5.2" r=".8" fill="var(--ink2)"/></g></g>`
+    + `<g transform="translate(22,410)"><g class="crit spin" data-fact="奇異果：原產中國，在紐西蘭發揚光大後才叫 kiwifruit。"><circle r="12" fill="var(--kiwi)" ${INK}/><circle r="10" fill="var(--vinetree)"/><circle r="3.4" fill="var(--tag)"/>` + [0,1,2,3,4,5,6,7,8,9].map(i => { const a = i * Math.PI / 5; return `<ellipse cx="${f(Math.cos(a) * 6.3)}" cy="${f(Math.sin(a) * 6.3)}" rx="1.3" ry=".7" transform="rotate(${i * 36} ${f(Math.cos(a) * 6.3)} ${f(Math.sin(a) * 6.3)})" fill="var(--ink2)"/>`; }).join('') + `</g></g>`
+    + `<g transform="translate(28,340)"><g class="crit bob" data-fact="撲通！南島的藍鱈魚是炸魚薯條的首選。"><path d="M-9,0q9,-9 18,0q-9,8 -18,0Z" fill="var(--a1)" ${INK}/><path d="M-9,0l-6,-5v10Z" fill="var(--a1)" ${INK} stroke-width=".8"/><circle cx="5" cy="-1.2" r="1" fill="var(--ink2)"/><path d="M-14,10q5,-4.5 10,0t10,0" fill="none" stroke="var(--wave)" stroke-width="1.8" stroke-linecap="round"/></g></g>`;
+  const sky = `<path class="rays" d="M34,17v-7M34,78v-7M7,44h-7M68,44h-7M15,25l-5,-5M53,63l5,5M15,63l-5,5M53,25l5,-5" stroke="var(--sun)" stroke-width="3" stroke-linecap="round"/><g class="crit" data-fact="四月是紐西蘭的秋天，日落大約 17:45。"><circle cx="34" cy="44" r="16" fill="var(--sun)" ${INK}/><circle cx="28.5" cy="41" r="1.5" fill="var(--ink2)"/><circle cx="39.5" cy="41" r="1.5" fill="var(--ink2)"/><path d="M28,48q6,5.5 12,0" fill="none" ${INK} stroke-width="1.4"/><circle cx="24.5" cy="46.5" r="2.2" fill="var(--a2)" opacity=".45"/><circle cx="43.5" cy="46.5" r="2.2" fill="var(--a2)" opacity=".45"/></g>`
+    + `<g class="drift"><path d="M84,112a9,9 0 0 1 16,-5a8,8 0 0 1 14,2a6,6 0 0 1 3,11h-34a5,5 0 0 1 1,-8Z" fill="var(--cloud)" ${INK}/><path d="M286,40a8,8 0 0 1 14,-4a7,7 0 0 1 12,2a5,5 0 0 1 2,9h-29a4,4 0 0 1 1,-7Z" fill="var(--cloud)" ${INK}/></g>`
     + `<g transform="translate(396,398)"><circle r="17" fill="var(--tag)" ${INK}/><path d="M0,-14L4,0L0,14L-4,0Z" fill="var(--a2)" ${INK} stroke-width=".8"/><path d="M-14,0L0,-4L14,0L0,4Z" fill="var(--sun)" ${INK} stroke-width=".8"/><circle r="2" fill="var(--ink2)"/><text y="-19" font-size="10" font-weight="700" text-anchor="middle" fill="var(--ink)">N</text></g>`;
   const legs = VIA.map((_, i) => `<path id="leg${i}" d="${smooth(legPts(i))}" fill="none" stroke="var(--road-edge)" stroke-width="7.5" stroke-linecap="round"/>`).join('') + VIA.map((_, i) => `<path d="${smooth(legPts(i))}" fill="none" stroke="var(--road)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 6.5"/>`).join('');
   const PINS = ['#E5533D','#F2A23A','#2FA36B','#8E5BD0','#E0569B','#3C8DDE','#16A3A3','#F06D2F'];
   const tw = t => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 12.6 : ch === ' ' ? 3.8 : 7.7), 0);
   const nodes = Object.keys(PLACES).map((k, ni) => { const p = PLACES[k], [x, y] = PX(p.at[0], p.at[1]), l = p.lab, w = tw(p.zh) + 14, tx = x + l[0], ty = y + l[1], x0 = l[2] === 'start' ? tx : l[2] === 'end' ? tx - w : tx - w / 2;
-    return `<g class="node" data-node="${k}" role="button" tabindex="0" aria-label="${p.zh}，住 ${p.n}"><circle cx="${f(x)}" cy="${f(y)}" r="20" fill="transparent"/><rect x="${f(x0)}" y="${f(ty - 9.5)}" width="${f(w)}" height="19" rx="9.5" fill="var(--tag)" ${INK}/><text x="${f(x0 + 7)}" y="${f(ty + 4.4)}" font-size="12.6" font-weight="700" fill="var(--ink)">${p.zh}</text><circle class="pin" cx="${f(x)}" cy="${f(y)}" r="7.5" fill="${PINS[ni]}" stroke="var(--tag)" stroke-width="2.6"/><circle cx="${f(x)}" cy="${f(y)}" r="2.4" fill="var(--tag)"/></g>`; }).join('');
-  const car = `<g id="car"><g id="carBody"><ellipse cx="0" cy="7" rx="13" ry="2.5" fill="var(--ink)" opacity=".2"/><path d="M-13,3v-5q0,-3 3,-3h2l3,-6q1,-2 3,-2h6q2,0 3,2l2,6h1q3,0 3,3v5q0,2 -2,2h-22q-2,0 -2,-2Z" fill="var(--van)" ${INK}/><path d="M-13,-1h26v2.6h-26Z" fill="var(--trim)"/><rect x="-4" y="-16" width="7" height="3.6" rx="1.2" fill="var(--car)" ${INK} stroke-width=".7"/><rect x="3.6" y="-15.2" width="4.4" height="2.8" rx="1" fill="#8E5BD0" ${INK} stroke-width=".7"/><path d="M-5.5,-5.5l2.2,-4.6q.4,-.9 1.4,-.9h2.4v5.5ZM2.5,-11h2.6q1,0 1.3,.9l1.6,4.6h-5.5Z" fill="var(--snow)"/><circle cx="-7" cy="5.5" r="3.6" fill="var(--ink2)"/><circle cx="7.5" cy="5.5" r="3.6" fill="var(--ink2)"/><circle cx="-7" cy="5.5" r="1.4" fill="var(--car)"/><circle cx="7.5" cy="5.5" r="1.4" fill="var(--car)"/><circle cx="11.6" cy="-3" r="1.4" fill="var(--snow)"/></g></g>`;
+    return `<g class="node" data-node="${k}" role="button" tabindex="0" aria-label="${p.zh}，住 ${p.n}"><circle cx="${f(x)}" cy="${f(y)}" r="20" fill="transparent"/><rect x="${f(x0)}" y="${f(ty - 9.5)}" width="${f(w)}" height="19" rx="9.5" fill="var(--tag)" ${INK}/><text x="${f(x0 + 7)}" y="${f(ty + 4.4)}" font-size="12.6" font-weight="700" fill="var(--ink)">${p.zh}</text><circle class="pin" cx="${f(x)}" cy="${f(y)}" r="7.5" fill="${PINS[ni]}" stroke="var(--tag)" stroke-width="2.6"/><circle class="dot" cx="${f(x)}" cy="${f(y)}" r="2.4" fill="var(--tag)"/><path class="star" transform="translate(${f(x)},${f(y)})" d="M0,-5.2L1.5,-1.7L5.2,-1.6L2.3,0.8L3.2,4.4L0,2.4L-3.2,4.4L-2.3,0.8L-5.2,-1.6L-1.5,-1.7Z" fill="var(--tag)"/></g>`; }).join('');
+  const car = `<g id="car" data-fact="叭叭！點地圖上的地點，我就開過去。"><g id="carBody"><ellipse cx="0" cy="7" rx="13" ry="2.5" fill="var(--ink)" opacity=".2"/><path d="M-13,3v-5q0,-3 3,-3h2l3,-6q1,-2 3,-2h6q2,0 3,2l2,6h1q3,0 3,3v5q0,2 -2,2h-22q-2,0 -2,-2Z" fill="var(--van)" ${INK}/><path d="M-13,-1h26v2.6h-26Z" fill="var(--trim)"/><rect x="-4" y="-16" width="7" height="3.6" rx="1.2" fill="var(--car)" ${INK} stroke-width=".7"/><rect x="3.6" y="-15.2" width="4.4" height="2.8" rx="1" fill="#8E5BD0" ${INK} stroke-width=".7"/><path d="M-5.5,-5.5l2.2,-4.6q.4,-.9 1.4,-.9h2.4v5.5ZM2.5,-11h2.6q1,0 1.3,.9l1.6,4.6h-5.5Z" fill="var(--snow)"/><circle cx="-7" cy="5.5" r="3.6" fill="var(--ink2)"/><circle cx="7.5" cy="5.5" r="3.6" fill="var(--ink2)"/><circle cx="-7" cy="5.5" r="1.4" fill="var(--car)"/><circle cx="7.5" cy="5.5" r="1.4" fill="var(--car)"/><circle cx="11.6" cy="-3" r="1.4" fill="var(--snow)"/></g></g>`;
   return `<svg id="tripmap" viewBox="-22 0 444 430" role="group" aria-label="南島路線圖，點地點可跳到那天的行程"><rect x="-400" y="-200" width="1200" height="900" fill="var(--sea)"/>${land.slice(0, land.indexOf('</defs>') + 7)}<rect x="-400" y="-200" width="1200" height="900" fill="url(#seaDots)"/>${waves}${ni}${sky}${land.slice(land.indexOf('</defs>') + 7)}${scenery}${seaLife}${extras}${legs}${nodes}${car}</svg>`;
 }
 let carStop = 0, carU = 0, driving = false, ready = false, U = null, carRaf = 0;
@@ -516,10 +543,11 @@ strip.innerHTML = pages.slice(0, -1).map((p, i) => `<button class="chip${p.buy ?
 const infoBtn = document.getElementById('infoBtn'), chips = [...strip.children, infoBtn], slides = [...swiper.children];
 let cur = 0;
 function mark(i) {
-  cur = i;
+  if (i !== cur && slides[i]) slides[i].scrollTop = 0;
+  cur = i; if (typeof syncHdr === 'function' && ready) syncHdr();
   chips.forEach((c, k) => c.setAttribute('aria-current', k === i ? 'true' : 'false'));
   const c = chips[i]; if (c.parentNode === strip) strip.scrollTo({ left: c.offsetLeft - strip.clientWidth / 2 + c.clientWidth / 2, behavior: 'smooth' });
-  showPick(i); if (DSTOP[pages[i].id] != null) driveTo(DSTOP[pages[i].id], !ready);
+  showPick(i); if (ready) markSeen(pages[i].id); if (DSTOP[pages[i].id] != null) driveTo(DSTOP[pages[i].id], !ready);
 }
 let lock = null, lockT = 0;
 function go(i, smooth = true) {
@@ -531,12 +559,31 @@ let raf = 0;
 swiper.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(swiper.scrollLeft / swiper.clientWidth); if (lock !== null) { if (i === lock) lock = null; return; } if (i !== cur) mark(i); }); });
 strip.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) go(+b.dataset.i); });
 swiper.addEventListener('click', e => { const j = e.target.closest('[data-go]'); if (j) go(pages.findIndex(p => p.id === j.dataset.go)); });
-const mapbar = document.getElementById('mapbar'), mapToggle = document.getElementById('mapToggle');
-function setMin(on) { mapbar.classList.toggle('min', on); mapToggle.innerHTML = on ? '展開<br>地圖' : '收起<br>地圖'; mapToggle.setAttribute('aria-expanded', !on); try { localStorage.setItem('nz27-mapmin', on ? '1' : '0'); } catch (e) {} }
+const mapbar = document.getElementById('mapbar');
 mapbar.addEventListener('click', e => { const nd = e.target.closest('[data-node]'); if (nd) pickPlace(nd.dataset.node); });
 document.getElementById('mapPick').addEventListener('click', e => { const db = e.target.closest('[data-day]'); if (db) go(pages.findIndex(p => p.id === db.dataset.day)); });
-mapToggle.addEventListener('click', () => setMin(!mapbar.classList.contains('min')));
-try { if (localStorage.getItem('nz27-mapmin') === '1') setMin(true); } catch (e) {}
+let bubT = 0;
+function sayFact(el) { const bub = document.getElementById('factBub'), r = el.getBoundingClientRect(), m = mapbar.getBoundingClientRect();
+  bub.textContent = el.dataset.fact; bub.hidden = false; const half = bub.offsetWidth / 2;
+  bub.style.left = Math.max(half + 6, Math.min(m.width - half - 6, r.left + r.width / 2 - m.left)) + 'px'; bub.style.top = Math.max(bub.offsetHeight + 4, r.top - m.top - 6) + 'px';
+  if (el.classList.contains('crit')) { el.classList.remove('pop'); void el.getBoundingClientRect(); el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 750); }
+  clearTimeout(bubT); bubT = setTimeout(() => { bub.hidden = true; }, 3600); }
+mapbar.addEventListener('click', e => { const c = e.target.closest('[data-fact]'); if (c) sayFact(c); });
+let seen = []; try { seen = JSON.parse(localStorage.getItem('nz27-seen') || '[]'); } catch (e) {}
+function markSeen(id) { if (id && DSTOP[id] != null && !seen.includes(id)) { seen.push(id); try { localStorage.setItem('nz27-seen', JSON.stringify(seen)); } catch (e) {} }
+  document.querySelectorAll('#tripmap .node').forEach(n => n.classList.toggle('seen', PLACES[n.dataset.node].days.every(d => seen.includes(d))));
+  document.getElementById('seenCount').textContent = seen.length ? (seen.length >= DAYS.length ? '15 天都看過了，出發吧！' : `已看 ${seen.length} / ${DAYS.length} 天`) : ''; }
+/* 地圖跟著目前這一天的內容一起往上捲，日期列留在最上面 */
+const hdr = document.getElementById('hdr');
+function syncHdr() { hdr.style.transform = `translateY(${-Math.min(slides[cur].scrollTop, mapbar.offsetHeight)}px)`; }
+function sizeHdr() { document.body.style.setProperty('--hdr', hdr.offsetHeight + 'px'); syncHdr(); }
+slides.forEach(sl => sl.addEventListener('scroll', () => { if (sl === slides[cur]) syncHdr(); }, { passive: true }));
+if (window.ResizeObserver) new ResizeObserver(sizeHdr).observe(hdr); addEventListener('resize', sizeHdr);
+let dragY = null;
+hdr.addEventListener('touchstart', e => { dragY = e.touches[0].clientY; }, { passive: true });
+hdr.addEventListener('touchmove', e => { if (dragY === null) return; const y = e.touches[0].clientY; slides[cur].scrollTop += dragY - y; dragY = y; }, { passive: true });
+hdr.addEventListener('touchend', () => { dragY = null; }, { passive: true });
+hdr.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) slides[cur].scrollTop += e.deltaY; }, { passive: true });
 infoBtn.addEventListener('click', () => go(cur === slides.length - 1 ? 0 : slides.length - 1));
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-node]')) { e.preventDefault(); return pickPlace(e.target.closest('[data-node]').dataset.node); } if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
 
@@ -551,7 +598,7 @@ function start() {
   if (i < 0) { const now = new Date(Date.now() + 12 * 3600e3), m = now.getUTCMonth() + 1, d = now.getUTCDate();
     if (now.getUTCFullYear() === 2027) { if (m === 4 && d >= 16 && d <= 17) i = 1; else if (m === 4 && d >= 18 && d <= 30) i = d - 16; else if (m === 5 && d === 1) i = 15; } }
   let st = 0; try { st = Math.max(0, Math.min(9, +localStorage.getItem('nz27-car') || 0)); } catch (e) {}
-  driveTo(st, true); go(i < 0 ? 0 : i, false); ready = true;
+  driveTo(st, true); go(i < 0 ? 0 : i, false); ready = true; markSeen(null); sizeHdr();
 }
 start();
 </script>
