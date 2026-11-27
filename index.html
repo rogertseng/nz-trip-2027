@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>紐西蘭南島行程手冊</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one-screen app. Date strip on top, horizontally swiped day cards (scroll-snap), each card scrolls vertically. */
+:root{
+  --bg:#EDF2F3; --surface:#FFFFFF; --ink:#13272D; --muted:#56696F; --line:#D3DEE0;
+  --accent:#0C6A72; --accent-ink:#FFFFFF; --accent-soft:#D9ECEC;
+  --warn:#8A5A00; --warn-soft:#FBEFD2;
+  --display:"Barlow Condensed","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --gl:max(16px, env(safe-area-inset-left, 0px)); --gr:max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C181B; --surface:#15262B; --ink:#E6EFF0; --muted:#9DB0B5; --line:#284046;
+  --accent:#5CC4C9; --accent-ink:#06272A; --accent-soft:#173A3E;
+  --warn:#F0C674; --warn-soft:#3A2F14; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0C181B; --surface:#15262B; --ink:#E6EFF0; --muted:#9DB0B5; --line:#284046;
+  --accent:#5CC4C9; --accent-ink:#06272A; --accent-soft:#173A3E;
+  --warn:#F0C674; --warn-soft:#3A2F14; color-scheme:dark }
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.65;display:flex;flex-direction:column;overflow:hidden}
+*{box-sizing:border-box}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{flex:none;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px var(--gr) 4px var(--gl)}
+.brand b{font-size:15px}
+.brand span{font-family:var(--display);font-size:15px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:6px var(--gr) 10px var(--gl);scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:5px 10px;min-width:52px;text-align:center;cursor:pointer;font-family:var(--body);line-height:1.2}
+.chip i{display:block;font-style:normal;font-family:var(--display);font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.chip small{display:block;font-size:11px;color:var(--muted)}
+.chip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip[aria-current="true"] small{color:var(--accent-ink)}
+
+.swiper{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.swiper::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
+.inner{max-width:680px;margin:0 auto;padding-block:16px 28px;padding-left:var(--gl);padding-right:var(--gr);display:flex;flex-direction:column;gap:18px}
+
+.art{border-radius:14px;overflow:hidden;line-height:0}
+.art svg{width:100%;height:auto;display:block}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.08em;color:var(--accent)}
+h1{font-size:23px;line-height:1.3;margin:2px 0 0;text-wrap:balance}
+.route{color:var(--muted);margin:6px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.fact small{display:block;font-size:11px;color:var(--muted)}
+.fact b{font-family:var(--display);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.fact.wide{grid-column:1/-1}
+.fact.wide b{font-family:var(--body);font-size:14px;font-weight:500}
+h2{font-size:14px;letter-spacing:.1em;color:var(--muted);margin:0 0 8px;font-weight:700}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tl li{display:grid;grid-template-columns:52px 1fr;gap:10px}
+.tl time{font-family:var(--display);font-weight:600;font-size:17px;color:var(--accent);font-variant-numeric:tabular-nums}
+.stop{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stop + .stop{margin-top:10px}
+.stop h3{margin:0;font-size:16px;line-height:1.4}
+.stop .en{font-size:12px;color:var(--muted)}
+.stop p{margin:6px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;align-items:center}
+.pill{font-size:12px;background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+.map{font-size:13px;font-weight:500;text-decoration:none;border-bottom:1px solid currentColor}
+.navbtn{display:block;text-align:center;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 12px;font-weight:500;text-decoration:none}
+.note{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:12px 14px}
+.note b{color:var(--warn)}
+.note ul{margin:6px 0 0;padding-left:1.2em}
+.plain ul{margin:0;padding-left:1.2em}
+.plain li + li, .note li + li{margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:500}
+.scroll{overflow-x:auto}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;cursor:pointer}
+.check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent)}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.mapbox svg{width:100%;height:auto;display:block}
+.cap{font-size:12px;color:var(--muted);margin:6px 4px 0}
+
+.foot{flex:none;display:flex;gap:8px;background:var(--surface);border-top:1px solid var(--line);padding:8px var(--gr) 8px var(--gl)}
+.foot button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:500 14px var(--body);cursor:pointer}
+.foot button:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion: reduce){ .swiper{scroll-behavior:auto} }
+</style>
+
+<header class="top">
+  <div class="brand"><b>紐西蘭南島自駕 16 天</b><span>2027.04.16 – 05.01</span></div>
+  <nav class="strip" id="strip" aria-label="選擇日期"></nav>
+</header>
+<main class="swiper" id="swiper"></main>
+<footer class="foot">
+  <button id="prev" type="button">‹ 上一頁</button>
+  <button id="next" type="button">下一頁 ›</button>
+</footer>
+
+<script>
+/* ---------- 插圖：用少量圖形組合出每天的場景 ---------- */
+const P = (pts, fill) => `<polygon points="${pts}" fill="${fill}"/>`;
+const R = (x, y, w, h, fill, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+const C = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+function stars(n, seed) { let s = seed, o = ''; for (let i = 0; i < n; i++) { s = (s * 9301 + 49297) % 233280; const x = s / 233280 * 400; s = (s * 9301 + 49297) % 233280; const y = s / 233280 * 95; o += C(x.toFixed(0), y.toFixed(0), (i % 4 === 0 ? 1.6 : 0.9), '#FFFFFF'); } return o; }
+function trees(n, y, col, seed) { let s = seed, o = ''; for (let i = 0; i < n; i++) { s = (s * 9301 + 49297) % 233280; const x = (i + 0.3 + s / 233280 * 0.5) * (400 / n); const h = 14 + s / 233280 * 14; o += P(`${x - 7},${y} ${x},${y - h} ${x + 7},${y}`, col); } return o; }
+const peaks = (c1, c2, snow) => P('0,130 60,70 105,105 160,48 215,100 265,62 320,108 370,80 400,100 400,180 0,180', c1) + (snow ? P('160,48 176,66 166,64 158,72 148,62', '#FFFFFF') + P('265,62 278,78 268,76 258,74', '#FFFFFF') + P('60,70 72,84 62,83 52,82', '#FFFFFF') : '') + P('0,150 80,112 150,140 230,108 310,142 400,118 400,180 0,180', c2);
+const SCENES = {
+  plane: () => R(0,0,400,180,'#F3B37A') + R(0,0,400,90,'#5C7FA8') + R(0,70,400,50,'#E99C7A') + C(300,112,26,'#FFE2A8') + P('0,140 400,120 400,180 0,180','#39506B') + P('120,74 215,66 232,58 240,58 232,70 205,80 150,84','#FFFFFF') + P('168,72 188,50 196,50 190,72','#FFFFFF'),
+  city: () => R(0,0,400,180,'#BFDDE6') + R(0,128,400,52,'#6FA7A5') + [[30,70,34],[70,50,30],[106,84,40],[152,62,28],[186,40,36],[228,76,44],[278,56,30],[314,88,46]].map(b => R(b[0], b[1], b[2], 130 - b[1], '#3C5A66')).join('') + P('186,40 204,18 222,40','#3C5A66') + R(0,126,400,6,'#2E4650') + trees(9,130,'#C7852B',7),
+  alps: () => R(0,0,400,180,'#CFE4EC') + C(330,40,18,'#FFF3C4') + peaks('#7F97A6','#B79A55',true) + [[70,150,16],[110,158,22],[200,150,14],[250,160,24],[320,152,18]].map(b => C(b[0],b[1],b[2],'#D9D4C8')).join(''),
+  forest: () => R(0,0,400,180,'#C5DAD6') + P('0,110 120,70 240,100 400,60 400,180 0,180','#6E9A8C') + R(0,138,400,42,'#4FA7B5') + trees(14,140,'#1F5247',3) + trees(10,152,'#2F6B58',11) + R(150,96,100,3,'#3A3A3A') + R(160,96,2,44,'#3A3A3A') + R(238,96,2,44,'#3A3A3A'),
+  lake: () => R(0,0,400,180,'#F1C98F') + R(0,0,400,70,'#9CC3D4') + C(310,48,16,'#FFF1C2') + peaks('#6C8496','#4E6878',true).replace(/180/g,'120') + R(0,120,400,60,'#3F7C8C') + P('100,120 160,150 215,128 265,146 320,122','#35697A') + trees(8,122,'#B8791F',5),
+  steamer: () => R(0,0,400,180,'#BCDCE8') + peaks('#7890A2','#5E7C70',true).replace(/180/g,'118') + R(0,118,400,62,'#2F7F91') + P('110,128 300,128 286,150 124,150','#F5F5F0') + R(140,112,120,16,'#F5F5F0') + R(190,82,16,30,'#B5372E') + R(190,82,16,6,'#1F1F1F') + C(212,70,9,'#FFFFFF') + C(228,60,7,'#FFFFFF') + R(124,146,162,4,'#B5372E'),
+  castle: () => R(0,0,400,180,'#C9DEE6') + P('0,150 130,110 260,128 400,100 400,180 0,180','#7FA36B') + R(150,70,100,62,'#8E8478') + R(140,56,24,76,'#7A7166') + R(236,56,24,76,'#7A7166') + R(188,40,24,92,'#7A7166') + [140,150,160,236,246,256,188,198,208].map(x => R(x, (x >= 188 && x < 212) ? 34 : 50, 5, 7, '#7A7166')).join('') + R(192,104,16,28,'#3D342B',8) + trees(6,150,'#C7852B',9),
+  coast: () => R(0,0,400,180,'#CDE5EC') + C(60,44,18,'#FFF3C4') + R(0,96,400,84,'#3F8FA6') + P('230,180 250,84 300,70 400,60 400,180','#B9A27E') + P('250,84 300,70 400,60 400,74 310,82 262,96','#7FA36B') + P('0,150 80,140 160,152 230,146 230,180 0,180','#E9DDC2') + R(0,112,220,3,'#FFFFFF') + R(20,128,170,3,'#FFFFFF'),
+  penguin: () => R(0,0,400,180,'#22395B') + stars(40,5) + C(320,40,14,'#F6E9B8') + R(0,110,400,70,'#1B4A63') + P('0,150 400,132 400,180 0,180','#6B6558') + [[120,144],[160,140],[205,138],[250,136]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="9" ry="14" fill="#2E4E7A"/><ellipse cx="${p[0]+2}" cy="${p[1]+2}" rx="5" ry="10" fill="#FFFFFF"/>` + P(`${p[0]+7},${p[1]-8} ${p[0]+14},${p[1]-6} ${p[0]+7},${p[1]-4}`,'#F2A93B')).join(''),
+  stars: () => R(0,0,400,180,'#101F3D') + P('60,0 150,0 330,110 230,110','#1C3160') + stars(90,2) + peaks('#1B2B45','#142235',false).replace(/180/g,'134') + R(0,134,400,46,'#1F4466') + R(176,104,36,30,'#C9B79A') + P('172,104 194,84 216,104','#8A6F52') + R(192,74,3,12,'#C9B79A') + R(188,78,11,3,'#C9B79A'),
+  peak: () => R(0,0,400,180,'#BFDCEB') + P('90,180 200,22 310,180','#8FA3B3') + P('200,22 232,70 214,64 204,80 190,62 174,72','#FFFFFF') + P('0,180 70,96 140,150 170,120 210,180','#6F8794') + P('250,180 300,104 340,140 400,90 400,180','#6F8794') + R(0,150,400,30,'#9FD3D6') + P('0,160 400,150 400,180 0,180','#B79A55'),
+  garden: () => R(0,0,400,180,'#CFE6EA') + P('0,120 400,110 400,180 0,180','#86AE6A') + P('0,150 400,138 400,180 0,180','#5E9FB0') + [[60,84,30,'#C7852B'],[130,74,36,'#D9A23A'],[215,82,32,'#B5522E'],[300,76,36,'#C7852B'],[360,90,24,'#D9A23A']].map(t => R(t[0]-3, t[1], 6, 40, '#5A4332') + C(t[0], t[1], t[2], t[3])).join('') + P('150,152 230,148 222,158 158,160','#3D342B'),
+  whale: () => R(0,0,400,180,'#CFE4EC') + P('0,96 70,50 130,84 190,44 260,86 330,56 400,90 400,110 0,110','#8FA3B3') + P('190,44 204,60 194,58 184,62','#FFFFFF') + P('70,50 82,64 72,63 62,62','#FFFFFF') + R(0,104,400,76,'#256E8C') + P('180,150 196,118 172,96 200,108 214,112 228,108 256,96 232,118 248,150','#1C2F3F') + R(140,150,150,4,'#FFFFFF') + R(160,160,110,3,'#FFFFFF')
+};
+const art = k => `<div class="art"><svg viewBox="0 0 400 180" role="img" aria-label="示意插圖">${SCENES[k]()}</svg></div>`;
+
+/* ---------- 內容 ---------- */
+const gm = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const DAYS = [
+ { id:'d2', chip:['4/16–17','五六'], eyebrow:'DAY 1–2 ・ 4/16（五）– 4/17（六）', title:'桃園 → 基督城', scene:'plane',
+   route:'桃園 → 奧克蘭 → 基督城，取車後入住，傍晚逛 Riverside Market', km:'市區', drive:'—', stay:'基督城 Golden Hotel',
+   tl:[['18:30','4/16 桃園起飛（NZ78），夜宿機上'],['10:10','4/17 抵達奧克蘭，入境、領行李、過檢疫，轉國內線'],['12:25','抵達基督城，機場取車'],['14:00','飯店 check in、休息'],['16:30','Riverside Market 與市中心散步、晚餐'],['19:00','超市採買隔天的水與乾糧，早點休息']],
+   stops:[
+    {zh:'Riverside Market', en:'基督城市中心室內市集', d:'約 30 個美食與農產攤位，熟食、咖啡、甜點都有，適合當第一頓晚餐。週六營業較晚，各攤位打烊時間不一。', dur:'1–1.5 小時', q:'Riverside Market Christchurch'},
+    {zh:'雅芳河畔與 New Regent Street', en:'Avon River / New Regent St', d:'市集出來沿雅芳河走到追憶橋，再到整排粉彩色西班牙式街屋的 New Regent Street，全程步行可達。', dur:'40 分', q:'New Regent Street Christchurch'}],
+   tips:['原訂航班在奧克蘭轉機只有 50 分鐘，國際轉國內通常需要 2 小時左右，請核對自己的機票。','所有食物、登山鞋、登山杖都要申報，未申報當場罰 NZ$400。','長途飛行後第一天開車最容易出狀況，先在停車場熟悉右駕與方向燈位置。'] },
+ { id:'d3', chip:['4/18','日'], eyebrow:'DAY 3 ・ 4/18（日）', title:'橫越南阿爾卑斯山到西海岸', scene:'alps',
+   route:'基督城 → 城堡山 → 亞瑟隘口 → 千層餅岩 → Greymouth', km:'340 km', drive:'5 小時', stay:'Greymouth Copthorne Hotel',
+   tl:[['08:00','基督城出發，走 SH73'],['09:20','Castle Hill 城堡山'],['11:05','Arthur’s Pass：魔鬼酒缽瀑布步道、午餐'],['12:45','出發前往西海岸'],['14:45','Punakaiki 千層餅岩'],['16:10','抵達 Greymouth 入住']],
+   stops:[
+    {zh:'城堡山', en:'Castle Hill / Kura Tāwhiti', d:'有「紐西蘭巨石陣」之稱，滿山坡巨大的石灰岩群，《納尼亞傳奇》曾在附近取景。停車場走到石群約 10 分鐘，可自由穿梭。', dur:'45–60 分', q:'Castle Hill Conservation Area'},
+    {zh:'魔鬼酒缽瀑布', en:'Devil’s Punchbowl Falls', d:'亞瑟隘口國家公園最具代表性的瀑布，落差 131 公尺。步道來回約 2 公里、1 小時，有不少階梯。村裡常見啄羊鸚鵡（Kea），會啃車上膠條，請勿餵食。', dur:'1–1.5 小時', q:"Devil's Punchbowl Walking Track Arthur's Pass"},
+    {zh:'千層餅岩與噴水洞', en:'Punakaiki Pancake Rocks', d:'層層疊疊的石灰岩與噴水洞，環形步道平坦好走，約 20–30 分鐘。噴水洞只在滿潮前後才壯觀。', dur:'40 分', q:'Pancake Rocks and Blowholes Punakaiki'}],
+   tips:['千層餅岩在 Greymouth 以北，要繞路來回 90 公里。離開亞瑟隘口若已超過 14:00，可改直接到 Greymouth。','出發前查當天 Punakaiki 潮汐，以及 NZTA 的 SH73 路況；秋季清晨山路可能結冰。','沿途只有 Springfield 與 Arthur’s Pass 村有加油站，基督城出發前加滿。'] },
+ { id:'d4', chip:['4/19','一'], eyebrow:'DAY 4 ・ 4/19（一）', title:'奶藍峽谷、樹冠步道與倒影湖', scene:'forest',
+   route:'Greymouth → Hokitika → Fox Glacier', km:'290 km', drive:'4.5 小時', stay:'Fox Glacier Mt Cook View Motel',
+   tl:[['08:30','Greymouth 出發'],['09:40','Hokitika Gorge 霍基蒂卡峽谷'],['11:30','West Coast Treetop Walk 樹冠步道'],['12:45','Hokitika 鎮午餐、超市補給'],['14:00','出發南下'],['16:00','抵達 Fox Glacier 入住'],['16:20','Lake Matheson 馬瑟森湖（日落約 17:45）']],
+   stops:[
+    {zh:'霍基蒂卡峽谷', en:'Hokitika Gorge', d:'冰河粉讓溪水呈奶藍色。停車場走 2 分鐘就有觀景台，再往下約 20 分鐘可踏上吊橋，環形步道約 2 公里。雨後水色會變灰。', dur:'1 小時', q:'Hokitika Gorge Walk'},
+    {zh:'西海岸樹冠步道', en:'West Coast Treetop Walk', d:'離地 20–25 公尺、長 450 公尺的鋼架步道，穿過陸均松原生林樹冠。另有 47 公尺高的觀景塔與懸臂，可遠眺馬希納普阿湖與南阿爾卑斯山。滑索（Zipline）另外收費，有場次與體重限制。', dur:'1–1.5 小時', q:'West Coast Treetop Walk Hokitika'},
+    {zh:'Hokitika 鎮', en:'Hokitika', d:'紐西蘭玉（Pounamu）的主要產地，有多家玉石工坊；海灘上有漂流木拼成的 HOKITIKA 字樣。鎮上的 New World 是往南最後一間大超市。', dur:'1 小時', q:'Hokitika Beach Sign'},
+    {zh:'馬瑟森湖', en:'Lake Matheson', d:'湖水含單寧而呈深褐色，無風時能映出庫克山與塔斯曼山的倒影。環湖 4.4 公里約 1.5 小時，只走到 Jetty 觀景台來回約 40 分鐘。', dur:'40 分–1.5 小時', q:'Lake Matheson Fox Glacier'}],
+   tips:['倒影在清晨與黃昏最穩。若當天抵達已晚或起風，改在隔天日出（約 07:15）去。','西海岸沙蠅很多，下車前先噴防蚊液。','Fox Glacier 村餐廳少，約 20:00 收餐。'] },
+ { id:'d5', chip:['4/20','二'], eyebrow:'DAY 5 ・ 4/20（二）', title:'穿越 Haast Pass 到皇后鎮', scene:'lake',
+   route:'Fox Glacier → Haast → Wanaka → 克倫威爾 → 皇后鎮', km:'380 km', drive:'5.5 小時', stay:'皇后鎮 Remarkables Retreat Unit 3',
+   tl:[['08:15','Fox Glacier 出發（先加滿油）'],['10:00','Haast 休息、加油'],['10:20','進入 Haast Pass，沿途短停'],['12:45','Wanaka 午餐、湖畔散步'],['15:00','Cromwell 水果店'],['16:35','Frankton 超市採買 3 天份食材'],['17:15','抵達住宿']],
+   stops:[
+    {zh:'Haast Pass 沿途', en:'Knights Point・Thunder Creek Falls', d:'Knights Point 觀景台可俯瞰塔斯曼海；Thunder Creek 瀑布從路邊走 5 分鐘即到；過山口後的 Lake Hawea 觀景台也值得短停。', dur:'各 10–15 分', q:'Thunder Creek Falls Haast Pass'},
+    {zh:'瓦納卡', en:'Wanaka', d:'緊鄰阿斯帕林山國家公園的湖畔小鎮。湖邊的「孤獨樹」（That Wanaka Tree）從鎮中心步行約 15 分鐘，秋天湖畔楊樹一片金黃。', dur:'1–1.5 小時', q:'That Wanaka Tree'},
+    {zh:'克倫威爾', en:'Cromwell', d:'丹斯坦湖畔的水果產地，路邊大型水果店可買當季水果、果乾與現打水果冰淇淋。4 月以蘋果、梨為主。Heritage Precinct 老街區可順道逛。', dur:'30–45 分', q:'Cromwell Heritage Precinct'}],
+   tips:['全程最長的一天。Fox Glacier 到 Haast 之間 120 公里沒有加油站，Haast 到 Wanaka 之間也幾乎沒有。','Haast Pass 大雨後偶有坍方封路，當天早上查 NZTA 路況。','山區多處沒有手機訊號，先下載離線地圖。'] },
+ { id:'d6', chip:['4/21','三'], eyebrow:'DAY 6 ・ 4/21（三）', title:'鹿園高地與箭鎮秋色', scene:'garden',
+   route:'皇后鎮 → 鹿園高地 → 箭鎮 → 皇后鎮', km:'60 km', drive:'1 小時', stay:'皇后鎮（第 2 晚）',
+   tl:[['09:30','出發'],['09:50','Deer Park Heights 鹿園高地'],['12:00','前往箭鎮、午餐'],['13:00','箭鎮老街、河畔與華人礦工遺址'],['15:30','回皇后鎮，市區或湖畔自由活動']],
+   stops:[
+    {zh:'鹿園高地', en:'Deer Park Heights', d:'距市區約 15 分鐘的私人山道，可俯瞰瓦卡蒂普湖與卓越山脈。沿路有鹿、高地牛、山羊、驢、羊駝可餵食，也是《魔戒》取景地。按車收費（約 NZ$55／車），入口刷卡過閘門。', dur:'1.5–2 小時', q:'Deer Park Heights Queenstown'},
+    {zh:'箭鎮', en:'Arrowtown', d:'淘金時代小鎮，Buckingham Street 保留整排老建築，可走到河邊的華人礦工遺址。箭河是《魔戒》的取景地之一。4 月下旬是秋葉最美的時候。', dur:'2 小時', q:'Buckingham Street Arrowtown'}],
+   tips:['箭鎮秋季節慶通常在 4 月下旬舉辦，假日停車位緊張，平日上午去最好。','鹿園高地的費用與開放時間請以官網為準。'] },
+ { id:'d7', chip:['4/22','四'], eyebrow:'DAY 7 ・ 4/22（四）', title:'百年蒸汽船遊瓦卡蒂普湖', scene:'steamer',
+   route:'皇后鎮市區與周邊', km:'市區', drive:'—', stay:'皇后鎮（第 3 晚）',
+   tl:[['09:30','進市區，停好車'],['10:00','皇后鎮花園、湖畔散步'],['—','TSS Earnslaw 蒸汽船（依訂位場次，提前 20–30 分報到）'],['下午','Skyline 纜車或 Glenorchy 湖岸公路，擇一']],
+   stops:[
+    {zh:'TSS 厄恩斯勞號', en:'TSS Earnslaw', d:'1912 年下水的燃煤蒸汽船，至今仍在瓦卡蒂普湖營運。來回約 90 分鐘，可下到機艙看鍋爐添煤。從 Steamer Wharf 碼頭上船，也可加購 Walter Peak 農場行程。', dur:'1.5 小時', q:'TSS Earnslaw Steamer Wharf Queenstown'},
+    {zh:'Skyline 纜車', en:'Skyline Queenstown', d:'搭纜車上 Bob’s Peak，俯瞰皇后鎮、湖與卓越山脈的全景。', dur:'1–1.5 小時', q:'Skyline Queenstown'},
+    {zh:'格倫諾基', en:'Glenorchy', d:'沿瓦卡蒂普湖北上的湖岸公路，單程約 45 分鐘，沿途有多處觀景點，終點是安靜的湖畔小村。', dur:'半天', q:'Glenorchy Wharf'}],
+   tips:['市中心停車位少且貴，可停外圍停車場再步行。','住宿在 Frankton 一帶，進市區約 15 分鐘，尖峰時段會塞車。'] },
+ { id:'d8', chip:['4/23','五'], eyebrow:'DAY 8 ・ 4/23（五）', title:'到南半球的愛丁堡', scene:'castle',
+   route:'皇后鎮 → Roxburgh → 但尼丁', km:'285 km', drive:'3.5 小時', stay:'但尼丁 Distinction Hotel',
+   tl:[['08:30','皇后鎮出發'],['10:30','Roxburgh 一帶休息'],['12:15','抵達但尼丁、午餐'],['13:30','Larnach Castle 拉奈克城堡'],['15:45','Baldwin Street 鮑德溫街'],['16:30','飯店 check in']],
+   stops:[
+    {zh:'拉奈克城堡', en:'Larnach Castle', d:'位於奧塔哥半島，1871 年由銀行家兼政治家 William Larnach 興建，外觀 3 年完成、內裝再花 12 年，是紐西蘭唯一的城堡。從市區開車約 25 分鐘，山路窄而彎。', dur:'1.5 小時', q:'Larnach Castle Dunedin'},
+    {zh:'鮑德溫街', en:'Baldwin Street', d:'金氏世界紀錄認證的世界最陡住宅街，全長約 350 公尺、爬升 70 公尺，最陡處約 19 度。走上去約 10 分鐘，請勿開車上去。', dur:'30 分', q:'Baldwin Street Dunedin'}],
+   tips:['城堡約 16:00 最後入場。若抵達但尼丁已超過 14:30，把城堡挪到隔天。','但尼丁有濃厚的蘇格蘭風情，市中心八角廣場（The Octagon）一帶餐廳集中。'] },
+ { id:'d9', chip:['4/24','六'], eyebrow:'DAY 9 ・ 4/24（六）', title:'但尼丁市區與隧道海灘', scene:'coast',
+   route:'火車站 → 奧塔哥大學 → 信號山 → 隧道海灘', km:'40 km', drive:'1 小時', stay:'但尼丁（第 2 晚）',
+   tl:[['09:00','但尼丁火車站、週六農夫市集'],['10:30','奧塔哥大學校園'],['12:00','午餐'],['13:30','Signal Hill 信號山瞭望點'],['14:30','Tunnel Beach 隧道海灘（配合退潮調整順序）']],
+   stops:[
+    {zh:'但尼丁火車站與農夫市集', en:'Dunedin Railway Station・Otago Farmers Market', d:'火車站是全紐最常被拍攝的建築之一。週六上午站旁有農夫市集，約 12:30 收攤，剛好遇上。', dur:'1 小時', q:'Dunedin Railway Station'},
+    {zh:'奧塔哥大學', en:'University of Otago', d:'1869 年創立，紐西蘭最古老的大學。鐘樓（Clocktower）與 Leith 河畔是經典拍照點。', dur:'45 分', q:'University of Otago Clocktower'},
+    {zh:'信號山瞭望點', en:'Signal Hill Lookout', d:'開車可直達，俯瞰市區、港灣與奧塔哥半島，有紀念 1940 年建國百年的紀念碑。', dur:'20–30 分', q:'Signal Hill Lookout Dunedin'},
+    {zh:'隧道海灘', en:'Tunnel Beach', d:'步道來回約 2 公里、1 小時，去程一路下坡、回程陡上坡。穿過人工開鑿的隧道才能下到沙灘，需退潮時才下得去。', dur:'1–1.5 小時', q:'Tunnel Beach Dunedin'}],
+   tips:['先查當天退潮時間，再決定隧道海灘排上午或下午。','時間有餘可加奧塔哥半島尖端的皇家信天翁中心，單程約 45 分鐘。'] },
+ { id:'d10', chip:['4/25','日'], eyebrow:'DAY 10 ・ 4/25（日）ANZAC Day', title:'圓石海灘與小藍企鵝', scene:'penguin',
+   route:'但尼丁 → Moeraki → 奧瑪魯', km:'115 km', drive:'1.5 小時', stay:'Oamaru AAA Thames Court Motel',
+   tl:[['09:30','但尼丁出發'],['10:30','Moeraki Boulders 摩拉基圓石'],['11:45','抵達奧瑪魯'],['13:00','午餐（商店 13:00 後才營業）'],['14:00','維多利亞街區、Steampunk HQ、超市採買'],['17:15','藍企鵝保護區入場（以官網時間為準）']],
+   stops:[
+    {zh:'摩拉基圓石', en:'Moeraki Boulders', d:'沙灘上散落直徑最大約 2 公尺的球狀巨石，退潮時最完整。原行程沒有這一站，就在路上，建議加入。', dur:'30–40 分', q:'Moeraki Boulders Beach'},
+    {zh:'奧瑪魯維多利亞街區', en:'Oamaru Victorian Precinct', d:'Harbour Street 一帶是用當地白石灰岩蓋成的 19 世紀建築群，適合徒步慢逛。旁邊的 Steampunk HQ 蒸汽龐克展館很有特色。', dur:'1.5 小時', q:'Oamaru Victorian Precinct'},
+    {zh:'小藍企鵝歸巢', en:'Oamaru Blue Penguin Colony', d:'港口旁設有看台，世界上最小的企鵝在天黑後成群上岸回巢。全程禁止拍照與使用電子產品，海邊風大請穿暖。', dur:'1–1.5 小時', q:'Oamaru Blue Penguin Colony'}],
+   tips:['當天是 ANZAC Day，商店與超市依法 13:00 前不營業。','隔天要進蒂卡波自炊，下午在奧瑪魯超市先買齊。','企鵝晚場需購票且座位有限，建議事先上網訂。'] },
+ { id:'d11', chip:['4/26','一'], eyebrow:'DAY 11 ・ 4/26（一）ANZAC 補假', title:'土耳其藍的湖與南半球星空', scene:'stars',
+   route:'奧瑪魯 → Omarama → Twizel → 蒂卡波湖', km:'210 km', drive:'2.5 小時', stay:'蒂卡波湖 Neptune',
+   tl:[['09:00','奧瑪魯出發，走 SH83'],['10:30','Omarama Clay Cliffs 黏土峭壁'],['12:30','Twizel 午餐、補給'],['13:45','Lake Pukaki 南端觀景台'],['14:30','抵達蒂卡波'],['15:00','Mt John 約翰山'],['16:30','好牧羊人教堂、湖畔'],['19:00','觀星（月出前最暗）']],
+   stops:[
+    {zh:'黏土峭壁', en:'Clay Cliffs, Omarama', d:'尖塔狀的黏土地形，位於私人土地，入口投幣箱繳小額費用，最後一段是碎石路。', dur:'1 小時', q:'Clay Cliffs Omarama'},
+    {zh:'好牧羊人教堂', en:'Church of the Good Shepherd', d:'蒂卡波湖畔的石造小教堂，旁邊有牧羊犬銅像，是最經典的拍照點。冰河粉讓湖水呈土耳其藍。', dur:'30 分', q:'Church of the Good Shepherd Lake Tekapo'},
+    {zh:'約翰山', en:'Mt John Observatory', d:'湖旁制高點，山頂可 360 度俯瞰湖景與山景，設有天文台與 Astro Café。開車上山需付小額過路費，傍晚封路；步道來回約 1.5–2 小時。', dur:'1 小時', q:'Mount John Observatory Lake Tekapo'},
+    {zh:'觀星', en:'Aoraki Mackenzie Dark Sky Reserve', d:'蒂卡波屬於國際暗空保護區，南十字星與銀河肉眼可見。4/21 前後滿月，這兩晚月亮約 20:00 之後才升起，天黑後到月出前（約 19:00–20:30）最適合。', dur:'隨意', q:'Lake Tekapo'}],
+   tips:['魯冰花季在 11–12 月，4 月看的是秋色與星空。','蒂卡波只有一間小超市，選擇少、價格高。','補假日餐廳可能加收約 15% 附加費。'] },
+ { id:'d12', chip:['4/27','二'], eyebrow:'DAY 12 ・ 4/27（二）', title:'庫克山國家公園健行', scene:'peak',
+   route:'蒂卡波 → Lake Pukaki → 庫克山 → 蒂卡波', km:'210 km', drive:'2.5 小時（來回）', stay:'蒂卡波湖（第 2 晚）',
+   tl:[['08:00','蒂卡波出發'],['09:15','抵達庫克山村 White Horse Hill 停車場'],['09:30','Hooker Valley Track 健行'],['12:30','午餐（建議自備）'],['13:30','Tasman Glacier View 步道'],['15:00','Lake Pukaki 遊客中心、高山鮭魚'],['16:15','回到蒂卡波']],
+   stops:[
+    {zh:'普卡基湖', en:'Lake Pukaki', d:'麥肯齊地區最大的湖，由塔斯曼冰河融水注入，湖色奶藍。沿湖的 SH80 有多處停車灣，晴天可直望庫克山。', dur:'30 分', q:'Lake Pukaki Visitor Centre'},
+    {zh:'Hooker Valley 步道', en:'Hooker Valley Track', d:'來回 10 公里約 3 小時，平緩好走，經過三座吊橋到冰河湖，正對海拔 3,724 公尺的庫克山，是最經典的一條。', dur:'3 小時', q:'Hooker Valley Track'},
+    {zh:'Kea Point 步道', en:'Kea Point Track', d:'來回約 3 公里、1 小時，輕鬆。終點看穆勒冰河湖與庫克山南壁，體力有限或天氣不穩時的替代選擇。', dur:'1 小時', q:'Kea Point Track Mount Cook'},
+    {zh:'塔斯曼冰河觀景點', en:'Tasman Glacier View', d:'來回 1.3 公里約 40 分鐘，全程階梯，可看到紐西蘭最長的冰河與冰河湖。', dur:'40 分', q:'Tasman Glacier View Track'}],
+   tips:['Hooker Valley 步道近年因吊橋改建曾部分封閉，出發前到 DOC 網站確認。','山區天氣變化快，帶防風外套、水與行動糧。','庫克山村沒有一般加油站，在 Tekapo 或 Twizel 加滿。'] },
+ { id:'d13', chip:['4/28','三'], eyebrow:'DAY 13 ・ 4/28（三）', title:'回到花園城市', scene:'city',
+   route:'蒂卡波湖 → Fairlie → Geraldine → 基督城', km:'225 km', drive:'3 小時', stay:'基督城 Golden Hotel',
+   tl:[['09:00','蒂卡波出發'],['09:35','Fairlie 派店'],['12:30','抵達基督城、午餐'],['14:00','基督城植物園、雅芳河'],['16:00','市區步行：藝術中心、紙教堂、New Regent Street']],
+   stops:[
+    {zh:'Fairlie Bakehouse', en:'Fairlie', d:'南島很有名的肉派店，常要排隊，適合當早午餐。', dur:'30 分', q:'Fairlie Bakehouse'},
+    {zh:'基督城植物園', en:'Christchurch Botanic Gardens', d:'免費入園，位於海格利公園內，秋天有漂亮的落葉大樹。園旁可搭雅芳河撐篙船。', dur:'1.5 小時', q:'Christchurch Botanic Gardens'},
+    {zh:'紙教堂與市中心', en:'Cardboard Cathedral', d:'2011 年地震後以紙管搭建的過渡大教堂。附近的藝術中心、復古電車與 New Regent Street 都在步行範圍。', dur:'1.5 小時', q:'Cardboard Cathedral Christchurch'}],
+   tips:['隔天最晚 09:00 要出發去凱庫拉，當晚把車加滿。'] },
+ { id:'d14', chip:['4/29','四'], eyebrow:'DAY 14 ・ 4/29（四）', title:'凱庫拉賞鯨', scene:'whale',
+   route:'基督城 → 凱庫拉', km:'180 km', drive:'2.5 小時', stay:'凱庫拉 The Fairways Accommodation',
+   tl:[['08:30','基督城出發，走 SH1'],['11:00','抵達凱庫拉，清淡午餐'],['12:45','Whaleway Station 報到'],['13:15','賞鯨船出發'],['16:30','回到岸上、入住'],['17:30','龍蝦晚餐']],
+   stops:[
+    {zh:'賞鯨船', en:'Whale Watch Kaikōura', d:'凱庫拉外海有深海峽谷，抹香鯨全年可見，也常遇到暮色海豚與信天翁。含接駁與航程約 3–3.5 小時。若沒看到鯨魚，業者會退部分費用。', dur:'3–3.5 小時', q:'Whale Watch Kaikoura'},
+    {zh:'岩龍蝦', en:'Crayfish', d:'Kaikōura 在毛利語即「吃龍蝦」之意。路邊海鮮攤（如 Nins Bin、Kaikoura Seafood BBQ）可吃到現煮岩龍蝦，價格依大小，請先問價。', dur:'—', q:'Kaikoura Seafood BBQ'}],
+   tips:['外海湧浪大，容易暈船的人上船前 30–60 分鐘吃藥，午餐不要吃太油。','海況不佳會當天取消，可詢問改排隔天早班。','SH1 沿海路段偶有施工管制，預留緩衝時間。'] },
+ { id:'d15', chip:['4/30','五'], eyebrow:'DAY 15 ・ 4/30（五）', title:'半島步道與海狗', scene:'coast',
+   route:'凱庫拉 → 基督城', km:'180 km', drive:'2.5 小時', stay:'基督城 Sudima Hotel',
+   tl:[['09:00','Point Kean 海狗棲地、半島步道'],['11:00','午餐'],['13:00','出發回基督城'],['15:30','抵達、加滿油、整理行李'],['18:00','晚餐，早點休息']],
+   stops:[
+    {zh:'凱庫拉半島步道', en:'Kaikōura Peninsula Walkway', d:'全程環線約 11.7 公里、3 小時以上。省時版是開車到 Point Kean 停車場，沿崖頂走到 Whalers Bay 觀景台再折返，約 1–1.5 小時，一邊是雪山、一邊是太平洋。', dur:'1–1.5 小時', q:'Kaikoura Peninsula Walkway Point Kean'},
+    {zh:'Point Kean 海狗棲地', en:'Point Kean Seal Colony', d:'停車場旁的礁岩上就有紐西蘭海狗曬太陽，請保持 10 公尺以上距離。', dur:'20 分', q:'Point Kean Seal Colony Kaikoura'}],
+   tips:['隔天 06:45 的班機，當晚確認還車方式與飯店到機場的交通。','剩餘食物請吃完或丟棄，台灣入境禁帶肉類與新鮮蔬果。'] },
+ { id:'d16', chip:['5/1','六'], eyebrow:'DAY 16 ・ 5/1（六）', title:'搭機返台', scene:'plane',
+   route:'基督城 → 奧克蘭 → 桃園', km:'—', drive:'—', stay:'回家',
+   tl:[['05:15','抵達基督城機場，還車、托運行李'],['06:45','NZ534 起飛'],['08:10','抵達奧克蘭國內航廈，步行 10–15 分鐘或搭接駁車到國際航廈'],['10:45','NZ77 起飛'],['16:55','抵達桃園（台灣時間）']],
+   stops:[],
+   tips:['若兩段開在同一張機票，行李可直掛桃園；分開購票則要在奧克蘭重新托運。','請確認 Sudima 是機場館還是市區館，以及租車公司清晨是否可還車。'] }
+];
+
+/* ---------- 當日 Google 地圖導航路線：起點、終點、途經點 ---------- */
+const DIRS = {
+  d3:['Christchurch','Greymouth',['Castle Hill Conservation Area',"Arthur's Pass Village",'Punakaiki Pancake Rocks']],
+  d4:['Greymouth','Fox Glacier',['Hokitika Gorge','West Coast Treetop Walk Hokitika']],
+  d5:['Fox Glacier','Queenstown',['Haast','Wanaka','Cromwell']],
+  d6:['Queenstown','Queenstown',['Deer Park Heights Queenstown','Arrowtown']],
+  d8:['Queenstown','Dunedin',['Roxburgh','Larnach Castle','Baldwin Street Dunedin']],
+  d9:['Dunedin Railway Station','Tunnel Beach Dunedin',['University of Otago Clocktower','Signal Hill Lookout Dunedin']],
+  d10:['Dunedin','Oamaru',['Moeraki Boulders']],
+  d11:['Oamaru','Lake Tekapo',['Clay Cliffs Omarama','Twizel','Lake Pukaki Visitor Centre']],
+  d12:['Lake Tekapo','Lake Tekapo',['Lake Pukaki Visitor Centre','White Horse Hill Campground Mount Cook']],
+  d13:['Lake Tekapo','Christchurch Botanic Gardens',['Fairlie Bakehouse','Geraldine']],
+  d14:['Christchurch','Whale Watch Kaikoura',[]],
+  d15:['Kaikoura','Christchurch',['Point Kean Kaikoura']]
+};
+function dirLink(id) {
+  const r = DIRS[id]; if (!r) return '';
+  const nz = s => encodeURIComponent(s + ', New Zealand');
+  const wp = r[2].length ? '&waypoints=' + r[2].map(nz).join('%7C') : '';
+  return `<a class="navbtn" href="https://www.google.com/maps/dir/?api=1&origin=${nz(r[0])}&destination=${nz(r[1])}${wp}&travelmode=driving" target="_blank" rel="noopener">在 Google 地圖開啟當日路線 ↗</a>`;
+}
+
+/* ---------- 路線示意圖 ---------- */
+const PLACES = {chc:['基督城',-43.53,172.64,'3 晚'],gry:['Greymouth',-42.45,171.21,'1 晚'],fox:['Fox Glacier',-43.46,170.02,'1 晚'],zqn:['皇后鎮',-45.03,168.66,'3 晚'],dud:['但尼丁',-45.87,170.50,'2 晚'],oam:['Oamaru',-45.10,170.97,'1 晚'],tek:['蒂卡波湖',-44.00,170.48,'2 晚'],kai:['凱庫拉',-42.40,173.68,'1 晚']};
+const xy = k => { const p = PLACES[k]; return [30 + (p[2] - 168.3) * 51.8, 28 + (-p[1] - 42.2) * 72]; };
+function routeMap() {
+  const order = ['chc','gry','fox','zqn','dud','oam','tek','chc','kai'];
+  const line = order.map(k => xy(k).map(n => n.toFixed(0)).join(',')).join(' ');
+  const dots = Object.keys(PLACES).map(k => { const [x, y] = xy(k), p = PLACES[k];
+    return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="var(--accent)"/><text x="${(x + 11).toFixed(0)}" y="${(y + 5).toFixed(0)}" font-size="13" fill="var(--ink)" font-weight="500">${p[0]}<tspan fill="var(--muted)" font-weight="400"> ${p[3]}</tspan></text>`; }).join('');
+  return `<div class="mapbox"><svg viewBox="0 0 420 320" role="img" aria-label="住宿點與行車順序示意圖"><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>${dots}</svg><p class="cap">住宿點依實際經緯度的相對位置排列，虛線為行車順序（逆時針），非實際道路。</p></div>`;
+}
+
+/* ---------- 版面 ---------- */
+const CONFIRM = ['核對自己的機票：4/17 奧克蘭轉機時間是否足夠','申請 NZeTA 並繳 IVL（至少提前 72 小時）','入境前線上填寫 NZTD 旅客申報','駕駛人辦國際駕照，並帶台灣駕照正本','確認皇后鎮包棟床位分配（5 床加 1 沙發床）','確認 5/1 清晨還車方式與 Sudima 飯店位置','預訂：TSS 蒸汽船、藍企鵝晚場、樹冠滑索','旅遊保險（含醫療與租車自負額）'];
+function overview() {
+  const rows = DAYS.map(d => `<tr><td style="white-space:nowrap">${d.chip[0]}（${d.chip[1]}）</td><td>${d.title}</td><td style="white-space:nowrap">${d.km}</td></tr>`).join('');
+  const checks = CONFIRM.map((t, i) => `<li><label for="ck${i}"><input type="checkbox" id="ck${i}"><span>${t}</span></label></li>`).join('');
+  return `<section class="slide" id="overview"><div class="inner">
+   <div><div class="eyebrow">TRIP OVERVIEW</div><h1>南島逆時針一圈，16 天 14 晚</h1><p class="route">2027/4/16（五）出發，5/1（六）返台。全程自駕約 2,500 公里。左右滑動或點上方日期切換每一天。</p></div>
+   <div class="facts"><div class="fact"><small>總里程</small><b>2,500 km</b></div><div class="fact"><small>時差</small><b>+4 小時</b></div><div class="fact"><small>日落</small><b>約 17:45</b></div></div>
+   <div><h2>路線</h2>${routeMap()}</div>
+   <div><h2>每日一覽</h2><div class="scroll"><table><thead><tr><th>日期</th><th>主題</th><th>車程</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+   <div><h2>出發前待辦（勾選只存在你自己的手機）</h2><ul class="check">${checks}</ul></div>
+   <div class="note"><b>說明</b><ul><li>車程、費用、營業時間、日落與月相是整理出來的概略值，出發前請以各官網為準。</li><li>點每個景點的「地圖與照片」會開啟 Google 地圖，可看實景照片、評價並直接導航。</li><li>每天的「在 Google 地圖開啟當日路線」會帶入當天的起點、途經點與終點。</li></ul></div>
+  </div></section>`;
+}
+function daySlide(d) {
+  const tl = d.tl.map(t => `<li><time>${t[0]}</time><span>${t[1]}</span></li>`).join('');
+  const stops = d.stops.map(s => `<article class="stop"><h3>${s.zh}</h3><div class="en">${s.en}</div><p>${s.d}</p><div class="meta"><span class="pill">停留 ${s.dur}</span><a class="map" href="${gm(s.q)}" target="_blank" rel="noopener">地圖與照片 ↗</a></div></article>`).join('');
+  return `<section class="slide" id="${d.id}"><div class="inner">
+   <div><div class="eyebrow">${d.eyebrow}</div><h1>${d.title}</h1><p class="route">${d.route}</p></div>
+   <div class="facts"><div class="fact"><small>里程</small><b>${d.km}</b></div><div class="fact" style="grid-column:span 2"><small>純開車時間</small><b>${d.drive}</b></div><div class="fact wide"><small>今晚住宿</small><b>${d.stay}</b></div></div>
+   ${dirLink(d.id)}
+   <div><h2>建議時間表</h2><ul class="tl">${tl}</ul></div>
+   ${stops ? `<div><h2>景點</h2>${stops}</div>` : ''}
+   <div class="note"><b>提醒</b><ul>${d.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
+  </div></section>`;
+}
+function info() {
+  const blk = (h, items) => `<div class="plain"><h2>${h}</h2><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+  return `<section class="slide" id="info"><div class="inner">
+   <div><div class="eyebrow">PRACTICAL INFO</div><h1>自駕與生活實用資訊</h1><p class="route">紐西蘭靠左行駛、駕駛座在右。每 2 小時換手或休息一次。</p></div>
+   ${blk('開車', ['郊區公路多為 100 km/h，市區 50 km/h。測速嚴格，罰單會經租車公司轉寄。','單線橋：紅色小箭頭要讓對向先過，黑色大箭頭是自己優先。','Give Way 標誌要讓幹道車，圓環讓右方來車。','後方排了車時，在慢車道或停車灣讓車。','油表剩一半就加，尤其 DAY 3、5、12。','郊區沒有路燈，盡量不開夜車；清晨橋面可能有黑冰。','路況查 NZTA Journey Planner，天氣看 MetService。'])}
+   <div><h2>要看潮汐的三個景點</h2><div class="scroll"><table><thead><tr><th>景點</th><th>日期</th><th>要什麼潮</th></tr></thead><tbody><tr><td>千層餅岩噴水洞</td><td>4/18</td><td>滿潮前後</td></tr><tr><td>隧道海灘</td><td>4/24</td><td>退潮</td></tr><tr><td>摩拉基圓石</td><td>4/25</td><td>退潮</td></tr></tbody></table></div></div>
+   ${blk('衣著與行李', ['4 月下旬是深秋，白天 12–18°C，早晚 0–8°C，洋蔥式穿法。','防風防水外套、防滑好走的鞋、毛帽手套。','防蚊液（西海岸沙蠅）、防曬、太陽眼鏡、暈船藥。','轉接頭 Type I（八字型三孔），電壓 230V。'])}
+   ${blk('採買與用餐', ['大超市：Woolworths、New World、Pak’nSave，多營業到 21:00–22:00。','自炊站：皇后鎮 3 晚、蒂卡波 2 晚有完整廚房。','小鎮餐廳多在 20:00–20:30 收單，6 人以上建議訂位。','自來水可生飲，餐廳不需小費，幾乎都能刷卡。'])}
+   ${blk('緊急聯絡', ['報警、救護、消防：111','非緊急報案：105','車輛故障：租車公司道路救援，電話在合約與鑰匙圈上。','出發前到外交部領事事務局網站抄下駐紐西蘭辦事處的急難救助電話。'])}
+  </div></section>`;
+}
+
+const swiper = document.getElementById('swiper'), strip = document.getElementById('strip');
+const pages = [{ id:'overview', chip:['總覽',''] }, ...DAYS, { id:'info', chip:['資訊',''] }];
+swiper.innerHTML = overview() + DAYS.map(daySlide).join('') + info();
+strip.innerHTML = pages.map((p, i) => `<button class="chip" type="button" data-i="${i}"><i>${p.chip[0]}</i><small>${p.chip[1] || '&nbsp;'}</small></button>`).join('');
+const chips = [...strip.children], slides = [...swiper.children];
+let cur = 0;
+const prevB = document.getElementById('prev'), nextB = document.getElementById('next');
+function mark(i) {
+  cur = i;
+  chips.forEach((c, k) => c.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  const c = chips[i]; strip.scrollTo({ left: c.offsetLeft - strip.clientWidth / 2 + c.clientWidth / 2, behavior: 'smooth' });
+  prevB.disabled = i === 0; nextB.disabled = i === slides.length - 1;
+}
+function go(i, smooth = true) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  swiper.scrollTo({ left: slides[i].offsetLeft, behavior: smooth ? 'smooth' : 'auto' }); mark(i);
+}
+let raf = 0;
+swiper.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(swiper.scrollLeft / swiper.clientWidth); if (i !== cur) mark(i); }); });
+strip.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) go(+b.dataset.i); });
+prevB.addEventListener('click', () => go(cur - 1)); nextB.addEventListener('click', () => go(cur + 1));
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+
+/* 待辦勾選：只存在這台裝置 */
+CONFIRM.forEach((_, i) => { const el = document.getElementById('ck' + i);
+  try { el.checked = localStorage.getItem('nz27-ck' + i) === '1'; } catch (e) {}
+  el.addEventListener('change', () => { try { localStorage.setItem('nz27-ck' + i, el.checked ? '1' : '0'); } catch (e) {} }); });
+
+/* 開啟時：網址有指定頁面就到那頁；旅途中自動跳到當天 */
+function start() {
+  let i = pages.findIndex(p => '#' + p.id === location.hash);
+  if (i < 0) { const now = new Date(Date.now() + 12 * 3600e3), m = now.getUTCMonth() + 1, d = now.getUTCDate();
+    if (now.getUTCFullYear() === 2027) { if (m === 4 && d >= 16 && d <= 17) i = 1; else if (m === 4 && d >= 18 && d <= 30) i = d - 16; else if (m === 5 && d === 1) i = 15; } }
+  go(i < 0 ? 0 : i, false);
+}
+start();
+</script>
+</body>
+</html>
