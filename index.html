@@ -3,13 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
-</head>
-<body>
+<meta name="robots" content="noindex">
 <title>紐西蘭南島行程手冊</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 /* Layout: one-screen app. Date strip on top, horizontally swiped day cards (scroll-snap), each card scrolls vertically. */
 :root{
   --bg:#EDF2F3; --surface:#FFFFFF; --ink:#13272D; --muted:#56696F; --line:#D3DEE0;
@@ -87,6 +85,18 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 .check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .check label{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;cursor:pointer}
 .check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent)}
+.buy{background:var(--accent-soft);border-radius:12px;padding:12px 14px}
+.buy h2{color:var(--accent);margin-bottom:6px}
+.buy ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.buy li b{display:block;font-size:15px}
+.buy li span{font-size:14px}
+.buy .rule{font-size:13px;color:var(--muted);margin:8px 0 0}
+.jumps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.jump{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);font:inherit;cursor:pointer}
+.jump time{font-family:var(--display);font-weight:600;font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums}
+.jump b{display:block;font-size:14px}
+.jump span{font-size:13px;color:var(--muted)}
+.chip.has-buy i::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-left:3px;vertical-align:top;opacity:.7}
 .mapbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
 .mapbox svg{width:100%;height:auto;display:block}
 .cap{font-size:12px;color:var(--muted);margin:6px 4px 0}
@@ -96,7 +106,8 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 .foot button:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion: reduce){ .swiper{scroll-behavior:auto} }
 </style>
-
+</head>
+<body>
 <header class="top">
   <div class="brand"><b>紐西蘭南島自駕 16 天</b><span>2027.04.16 – 05.01</span></div>
   <nav class="strip" id="strip" aria-label="選擇日期"></nav>
@@ -141,7 +152,8 @@ const DAYS = [
    stops:[
     {zh:'Riverside Market', en:'基督城市中心室內市集', d:'約 30 個美食與農產攤位，熟食、咖啡、甜點都有，適合當第一頓晚餐。週六營業較晚，各攤位打烊時間不一。', dur:'1–1.5 小時', q:'Riverside Market Christchurch'},
     {zh:'雅芳河畔與 New Regent Street', en:'Avon River / New Regent St', d:'市集出來沿雅芳河走到追憶橋，再到整排粉彩色西班牙式街屋的 New Regent Street，全程步行可達。', dur:'40 分', q:'New Regent Street Christchurch'}],
-   tips:['原訂航班在奧克蘭轉機只有 50 分鐘，國際轉國內通常需要 2 小時左右，請核對自己的機票。','所有食物、登山鞋、登山杖都要申報，未申報當場罰 NZ$400。','長途飛行後第一天開車最容易出狀況，先在停車場熟悉右駕與方向燈位置。'] },
+   buy:{place:'基督城', items:[['先逛不急著買','4/28、4/30 還會回基督城，巧克力、餅乾、蜂蜜留到那時在大超市一次買齊，不用背著跑兩週。']]},
+tips:['原訂航班在奧克蘭轉機只有 50 分鐘，國際轉國內通常需要 2 小時左右，請核對自己的機票。','所有食物、登山鞋、登山杖都要申報，未申報當場罰 NZ$400。','長途飛行後第一天開車最容易出狀況，先在停車場熟悉右駕與方向燈位置。'] },
  { id:'d3', chip:['4/18','日'], eyebrow:'DAY 3 ・ 4/18（日）', title:'橫越南阿爾卑斯山到西海岸', scene:'alps',
    route:'基督城 → 城堡山 → 亞瑟隘口 → 千層餅岩 → Greymouth', km:'340 km', drive:'5 小時', stay:'Greymouth Copthorne Hotel',
    tl:[['08:00','基督城出發，走 SH73'],['09:20','Castle Hill 城堡山'],['11:05','Arthur’s Pass：魔鬼酒缽瀑布步道、午餐'],['12:45','出發前往西海岸'],['14:45','Punakaiki 千層餅岩'],['16:10','抵達 Greymouth 入住']],
@@ -158,7 +170,8 @@ const DAYS = [
     {zh:'西海岸樹冠步道', en:'West Coast Treetop Walk', d:'離地 20–25 公尺、長 450 公尺的鋼架步道，穿過陸均松原生林樹冠。另有 47 公尺高的觀景塔與懸臂，可遠眺馬希納普阿湖與南阿爾卑斯山。滑索（Zipline）另外收費，有場次與體重限制。', dur:'1–1.5 小時', q:'West Coast Treetop Walk Hokitika'},
     {zh:'Hokitika 鎮', en:'Hokitika', d:'紐西蘭玉（Pounamu）的主要產地，有多家玉石工坊；海灘上有漂流木拼成的 HOKITIKA 字樣。鎮上的 New World 是往南最後一間大超市。', dur:'1 小時', q:'Hokitika Beach Sign'},
     {zh:'馬瑟森湖', en:'Lake Matheson', d:'湖水含單寧而呈深褐色，無風時能映出庫克山與塔斯曼山的倒影。環湖 4.4 公里約 1.5 小時，只走到 Jetty 觀景台來回約 40 分鐘。', dur:'40 分–1.5 小時', q:'Lake Matheson Fox Glacier'}],
-   tips:['倒影在清晨與黃昏最穩。若當天抵達已晚或起風，改在隔天日出（約 07:15）去。','西海岸沙蠅很多，下車前先噴防蚊液。','Fox Glacier 村餐廳少，約 20:00 收餐。'] },
+   buy:{place:'Hokitika', items:[['綠玉 Pounamu','只產在南島，Hokitika 是雕刻中心。Waewae Pounamu（當地部族經營）、Traditional Jade（2 Tancred St）、Westland Greenstone、Mountain Jade 都在鎮上。小墜子約 NZ$120–400。'],['自己動手雕','Bonz \'N\' Stonz（16 Hamilton St）可以自己雕一塊玉，NZ$190。'],['怎麼挑','真正的 Ngāi Tahu Pounamu 附認證標章與追溯碼。成品可以帶出境，原石禁止出口。']]},
+tips:['倒影在清晨與黃昏最穩。若當天抵達已晚或起風，改在隔天日出（約 07:15）去。','西海岸沙蠅很多，下車前先噴防蚊液。','Fox Glacier 村餐廳少，約 20:00 收餐。'] },
  { id:'d5', chip:['4/20','二'], eyebrow:'DAY 5 ・ 4/20（二）', title:'穿越 Haast Pass 到皇后鎮', scene:'lake',
    route:'Fox Glacier → Haast → Wanaka → 克倫威爾 → 皇后鎮', km:'380 km', drive:'5.5 小時', stay:'皇后鎮 Remarkables Retreat Unit 3',
    tl:[['08:15','Fox Glacier 出發（先加滿油）'],['10:00','Haast 休息、加油'],['10:20','進入 Haast Pass，沿途短停'],['12:45','Wanaka 午餐、湖畔散步'],['15:00','Cromwell 水果店'],['16:35','Frankton 超市採買 3 天份食材'],['17:15','抵達住宿']],
@@ -166,14 +179,16 @@ const DAYS = [
     {zh:'Haast Pass 沿途', en:'Knights Point・Thunder Creek Falls', d:'Knights Point 觀景台可俯瞰塔斯曼海；Thunder Creek 瀑布從路邊走 5 分鐘即到；過山口後的 Lake Hawea 觀景台也值得短停。', dur:'各 10–15 分', q:'Thunder Creek Falls Haast Pass'},
     {zh:'瓦納卡', en:'Wanaka', d:'緊鄰阿斯帕林山國家公園的湖畔小鎮。湖邊的「孤獨樹」（That Wanaka Tree）從鎮中心步行約 15 分鐘，秋天湖畔楊樹一片金黃。', dur:'1–1.5 小時', q:'That Wanaka Tree'},
     {zh:'克倫威爾', en:'Cromwell', d:'丹斯坦湖畔的水果產地，路邊大型水果店可買當季水果、果乾與現打水果冰淇淋。4 月以蘋果、梨為主。Heritage Precinct 老街區可順道逛。', dur:'30–45 分', q:'Cromwell Heritage Precinct'}],
-   tips:['全程最長的一天。Fox Glacier 到 Haast 之間 120 公里沒有加油站，Haast 到 Wanaka 之間也幾乎沒有。','Haast Pass 大雨後偶有坍方封路，當天早上查 NZTA 路況。','山區多處沒有手機訊號，先下載離線地圖。'] },
+   buy:{place:'Wanaka、Cromwell', items:[['美麗諾羊毛衣物','Wanaka 的 Helwick St 上有 Untouched World（35 號）與紐西蘭製的 Glowing Sky（21 號）。買之前看產地標示。'],['手工巧克力','Patagonia Chocolates，Wanaka 155 Ardmore St，9:00–18:00。'],['果乾、堅果、蜂蜜','Cromwell 的 Mrs Jones\' Fruit Stall（6 號公路旁，8:30–17:30）。新鮮水果不能帶回台灣，果乾與堅果可以。']]},
+tips:['全程最長的一天。Fox Glacier 到 Haast 之間 120 公里沒有加油站，Haast 到 Wanaka 之間也幾乎沒有。','Haast Pass 大雨後偶有坍方封路，當天早上查 NZTA 路況。','山區多處沒有手機訊號，先下載離線地圖。'] },
  { id:'d6', chip:['4/21','三'], eyebrow:'DAY 6 ・ 4/21（三）', title:'鹿園高地與箭鎮秋色', scene:'garden',
    route:'皇后鎮 → 鹿園高地 → 箭鎮 → 皇后鎮', km:'60 km', drive:'1 小時', stay:'皇后鎮（第 2 晚）',
    tl:[['09:30','出發'],['09:50','Deer Park Heights 鹿園高地'],['12:00','前往箭鎮、午餐'],['13:00','箭鎮老街、河畔與華人礦工遺址'],['15:30','回皇后鎮，市區或湖畔自由活動']],
    stops:[
     {zh:'鹿園高地', en:'Deer Park Heights', d:'距市區約 15 分鐘的私人山道，可俯瞰瓦卡蒂普湖與卓越山脈。沿路有鹿、高地牛、山羊、驢、羊駝可餵食，也是《魔戒》取景地。按車收費（約 NZ$55／車），入口刷卡過閘門。', dur:'1.5–2 小時', q:'Deer Park Heights Queenstown'},
     {zh:'箭鎮', en:'Arrowtown', d:'淘金時代小鎮，Buckingham Street 保留整排老建築，可走到河邊的華人礦工遺址。箭河是《魔戒》的取景地之一。4 月下旬是秋葉最美的時候。', dur:'2 小時', q:'Buckingham Street Arrowtown'}],
-   tips:['箭鎮秋季節慶通常在 4 月下旬舉辦，假日停車位緊張，平日上午去最好。','鹿園高地的費用與開放時間請以官網為準。'] },
+   buy:{place:'箭鎮', items:[['手工巧克力與冰淇淋','Patagonia Chocolates，31 Ramshaw Lane，9:00–18:00。'],['負鼠毛混紡、鮑魚貝飾品','老街禮品店常見。負鼠毛手套約 NZ$30–45、毛帽 NZ$50–70、圍巾 NZ$60–200，又輕又暖，適合送長輩。'],['黑皮諾紅酒','回程可繞 Gibbston Valley Winery（皇后鎮 25 分鐘），酒窖導覽含三款試飲 NZ$30 起。要有一位不喝酒的駕駛。']]},
+tips:['箭鎮秋季節慶通常在 4 月下旬舉辦，假日停車位緊張，平日上午去最好。','鹿園高地的費用與開放時間請以官網為準。'] },
  { id:'d7', chip:['4/22','四'], eyebrow:'DAY 7 ・ 4/22（四）', title:'百年蒸汽船遊瓦卡蒂普湖', scene:'steamer',
    route:'皇后鎮市區與周邊', km:'市區', drive:'—', stay:'皇后鎮（第 3 晚）',
    tl:[['09:30','進市區，停好車'],['10:00','皇后鎮花園、湖畔散步'],['—','TSS Earnslaw 蒸汽船（依訂位場次，提前 20–30 分報到）'],['下午','Skyline 纜車或 Glenorchy 湖岸公路，擇一']],
@@ -181,14 +196,16 @@ const DAYS = [
     {zh:'TSS 厄恩斯勞號', en:'TSS Earnslaw', d:'1912 年下水的燃煤蒸汽船，至今仍在瓦卡蒂普湖營運。來回約 90 分鐘，可下到機艙看鍋爐添煤。從 Steamer Wharf 碼頭上船，也可加購 Walter Peak 農場行程。', dur:'1.5 小時', q:'TSS Earnslaw Steamer Wharf Queenstown'},
     {zh:'Skyline 纜車', en:'Skyline Queenstown', d:'搭纜車上 Bob’s Peak，俯瞰皇后鎮、湖與卓越山脈的全景。', dur:'1–1.5 小時', q:'Skyline Queenstown'},
     {zh:'格倫諾基', en:'Glenorchy', d:'沿瓦卡蒂普湖北上的湖岸公路，單程約 45 分鐘，沿途有多處觀景點，終點是安靜的湖畔小村。', dur:'半天', q:'Glenorchy Wharf'}],
-   tips:['市中心停車位少且貴，可停外圍停車場再步行。','住宿在 Frankton 一帶，進市區約 15 分鐘，尖峰時段會塞車。'] },
+   buy:{place:'皇后鎮', items:[['美麗諾羊毛衣物','Icebreaker 專賣店，19–25 Ballarat St。'],['Cookie Time 餅乾','18 Camp St 的餅乾吧有現烤熱餅乾；送人的包裝餅乾在超市買就好。'],['手工巧克力','Patagonia Chocolates，2 Rees St，9:00–22:00。'],['戶外用品','Macpac 與 Kathmandu 在 Frankton 都有店，離住宿近。']]},
+tips:['市中心停車位少且貴，可停外圍停車場再步行。','住宿在 Frankton 一帶，進市區約 15 分鐘，尖峰時段會塞車。'] },
  { id:'d8', chip:['4/23','五'], eyebrow:'DAY 8 ・ 4/23（五）', title:'到南半球的愛丁堡', scene:'castle',
    route:'皇后鎮 → Roxburgh → 但尼丁', km:'285 km', drive:'3.5 小時', stay:'但尼丁 Distinction Hotel',
    tl:[['08:30','皇后鎮出發'],['10:30','Roxburgh 一帶休息'],['12:15','抵達但尼丁、午餐'],['13:30','Larnach Castle 拉奈克城堡'],['15:45','Baldwin Street 鮑德溫街'],['16:30','飯店 check in']],
    stops:[
     {zh:'拉奈克城堡', en:'Larnach Castle', d:'位於奧塔哥半島，1871 年由銀行家兼政治家 William Larnach 興建，外觀 3 年完成、內裝再花 12 年，是紐西蘭唯一的城堡。從市區開車約 25 分鐘，山路窄而彎。', dur:'1.5 小時', q:'Larnach Castle Dunedin'},
     {zh:'鮑德溫街', en:'Baldwin Street', d:'金氏世界紀錄認證的世界最陡住宅街，全長約 350 公尺、爬升 70 公尺，最陡處約 19 度。走上去約 10 分鐘，請勿開車上去。', dur:'30 分', q:'Baldwin Street Dunedin'}],
-   tips:['城堡約 16:00 最後入場。若抵達但尼丁已超過 14:30，把城堡挪到隔天。','但尼丁有濃厚的蘇格蘭風情，市中心八角廣場（The Octagon）一帶餐廳集中。'] },
+   buy:{place:'但尼丁', items:[['美麗諾羊毛衣物','紐西蘭製的 Glowing Sky 在但尼丁有店。'],['南地起司捲','不是伴手禮，但只有南部咖啡店才有，在但尼丁、奧瑪魯看到就點。']]},
+tips:['城堡約 16:00 最後入場。若抵達但尼丁已超過 14:30，把城堡挪到隔天。','但尼丁有濃厚的蘇格蘭風情，市中心八角廣場（The Octagon）一帶餐廳集中。'] },
  { id:'d9', chip:['4/24','六'], eyebrow:'DAY 9 ・ 4/24（六）', title:'但尼丁市區與隧道海灘', scene:'coast',
    route:'火車站 → 奧塔哥大學 → 信號山 → 隧道海灘', km:'40 km', drive:'1 小時', stay:'但尼丁（第 2 晚）',
    tl:[['09:00','但尼丁火車站、週六農夫市集'],['10:30','奧塔哥大學校園'],['12:00','午餐'],['13:30','Signal Hill 信號山瞭望點'],['14:30','Tunnel Beach 隧道海灘（配合退潮調整順序）']],
@@ -231,7 +248,8 @@ const DAYS = [
     {zh:'Fairlie Bakehouse', en:'Fairlie', d:'南島很有名的肉派店，常要排隊，適合當早午餐。', dur:'30 分', q:'Fairlie Bakehouse'},
     {zh:'基督城植物園', en:'Christchurch Botanic Gardens', d:'免費入園，位於海格利公園內，秋天有漂亮的落葉大樹。園旁可搭雅芳河撐篙船。', dur:'1.5 小時', q:'Christchurch Botanic Gardens'},
     {zh:'紙教堂與市中心', en:'Cardboard Cathedral', d:'2011 年地震後以紙管搭建的過渡大教堂。附近的藝術中心、復古電車與 New Regent Street 都在步行範圍。', dur:'1.5 小時', q:'Cardboard Cathedral Christchurch'}],
-   tips:['隔天最晚 09:00 要出發去凱庫拉，當晚把車加滿。'] },
+   buy:{place:'基督城（主要採買日）', items:[['超市零食','Whittaker\'s 巧克力、Cookie Time 餅乾、Pic\'s 花生醬、Marmite。Pak\'nSave 最便宜：同一片 Whittaker\'s 超市 NZ$5.99，機場 NZ$11.50。'],['麥蘆卡蜂蜜','看 UMF 等級，數字越高越貴。Comvita UMF 10+ 250 克約 NZ$50–70。'],['美麗諾與戶外用品','Icebreaker 過季暢貨店在 Dress-Smart Hornby；Untouched World 在 155 Roydvale Ave；Macpac、Kathmandu 在 Westfield Riccarton。'],['羊皮製品、保養品','Ballantynes 百貨有羊皮毯與室內拖鞋（平日 9:30–17:30）。綿羊油面霜、蜂膠等在藥妝店。']]},
+tips:['隔天最晚 09:00 要出發去凱庫拉，當晚把車加滿。'] },
  { id:'d14', chip:['4/29','四'], eyebrow:'DAY 14 ・ 4/29（四）', title:'凱庫拉賞鯨', scene:'whale',
    route:'基督城 → 凱庫拉', km:'180 km', drive:'2.5 小時', stay:'凱庫拉 The Fairways Accommodation',
    tl:[['08:30','基督城出發，走 SH1'],['11:00','抵達凱庫拉，清淡午餐'],['12:45','Whaleway Station 報到'],['13:15','賞鯨船出發'],['16:30','回到岸上、入住'],['17:30','龍蝦晚餐']],
@@ -245,12 +263,14 @@ const DAYS = [
    stops:[
     {zh:'凱庫拉半島步道', en:'Kaikōura Peninsula Walkway', d:'全程環線約 11.7 公里、3 小時以上。省時版是開車到 Point Kean 停車場，沿崖頂走到 Whalers Bay 觀景台再折返，約 1–1.5 小時，一邊是雪山、一邊是太平洋。', dur:'1–1.5 小時', q:'Kaikoura Peninsula Walkway Point Kean'},
     {zh:'Point Kean 海狗棲地', en:'Point Kean Seal Colony', d:'停車場旁的礁岩上就有紐西蘭海狗曬太陽，請保持 10 公尺以上距離。', dur:'20 分', q:'Point Kean Seal Colony Kaikoura'}],
-   tips:['隔天 06:45 的班機，當晚確認還車方式與飯店到機場的交通。','剩餘食物請吃完或丟棄，台灣入境禁帶肉類與新鮮蔬果。'] },
+   buy:{place:'基督城（最後補貨）', items:[['補齊清單','商店多在 17:00–18:00 關門，15:30 抵達後先採買再整理行李。'],['裝箱','蜂蜜、花生醬、果醬、Marmite、酒都要放託運行李。']]},
+tips:['隔天 06:45 的班機，當晚確認還車方式與飯店到機場的交通。','剩餘食物請吃完或丟棄，台灣入境禁帶肉類與新鮮蔬果。'] },
  { id:'d16', chip:['5/1','六'], eyebrow:'DAY 16 ・ 5/1（六）', title:'搭機返台', scene:'plane',
    route:'基督城 → 奧克蘭 → 桃園', km:'—', drive:'—', stay:'回家',
    tl:[['05:15','抵達基督城機場，還車、托運行李'],['06:45','NZ534 起飛'],['08:10','抵達奧克蘭國內航廈，步行 10–15 分鐘或搭接駁車到國際航廈'],['10:45','NZ77 起飛'],['16:55','抵達桃園（台灣時間）']],
    stops:[],
-   tips:['若兩段開在同一張機票，行李可直掛桃園；分開購票則要在奧克蘭重新托運。','請確認 Sudima 是機場館還是市區館，以及租車公司清晨是否可還車。'] }
+   buy:{place:'基督城機場', items:[['奇異鳥玩偶與小物','出境區的 TikiTour、Naturally NZ 在國際航班起飛前都營業，適合用掉剩下的紐幣。'],['別在機場買','巧克力在機場貴將近一倍。不要買鯨骨雕刻，出入境都需要 CITES 許可證。']]},
+tips:['若兩段開在同一張機票，行李可直掛桃園；分開購票則要在奧克蘭重新托運。','請確認 Sudima 是機場館還是市區館，以及租車公司清晨是否可還車。'] }
 ];
 
 /* ---------- 當日 Google 地圖導航路線：起點、終點、途經點 ---------- */
@@ -296,19 +316,22 @@ function overview() {
    <div class="facts"><div class="fact"><small>總里程</small><b>2,500 km</b></div><div class="fact"><small>時差</small><b>+4 小時</b></div><div class="fact"><small>日落</small><b>約 17:45</b></div></div>
    <div><h2>路線</h2>${routeMap()}</div>
    <div><h2>每日一覽</h2><div class="scroll"><table><thead><tr><th>日期</th><th>主題</th><th>車程</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+   <div><h2>伴手禮在哪買（點一下跳到那天）</h2><ul class="jumps">${DAYS.filter(d => d.buy).map(d => `<li><button class="jump" type="button" data-go="${d.id}"><time>${d.chip[0]}</time><span><b>${d.buy.place}</b><span>${d.buy.items.map(b => b[0]).join('、')}</span></span></button></li>`).join('')}</ul></div>
    <div><h2>出發前待辦（勾選只存在你自己的手機）</h2><ul class="check">${checks}</ul></div>
-   <div class="note"><b>說明</b><ul><li>車程、費用、營業時間、日落與月相是整理出來的概略值，出發前請以各官網為準。</li><li>點每個景點的「地圖與照片」會開啟 Google 地圖，可看實景照片、評價並直接導航。</li><li>每天的「在 Google 地圖開啟當日路線」會帶入當天的起點、途經點與終點。</li></ul></div>
+   <div class="note"><b>說明</b><ul><li>車程、費用、營業時間、日落與月相是整理出來的概略值，出發前請以各官網為準。</li><li>日期上有小圓點的那幾天有伴手禮採買提示，價格為紐幣，取自 2026/11 整理的美食與伴手禮清單。</li><li>點每個景點的「地圖與照片」會開啟 Google 地圖，可看實景照片、評價並直接導航。</li><li>每天的「在 Google 地圖開啟當日路線」會帶入當天的起點、途經點與終點。</li></ul></div>
   </div></section>`;
 }
 function daySlide(d) {
   const tl = d.tl.map(t => `<li><time>${t[0]}</time><span>${t[1]}</span></li>`).join('');
   const stops = d.stops.map(s => `<article class="stop"><h3>${s.zh}</h3><div class="en">${s.en}</div><p>${s.d}</p><div class="meta"><span class="pill">停留 ${s.dur}</span><a class="map" href="${gm(s.q)}" target="_blank" rel="noopener">地圖與照片 ↗</a></div></article>`).join('');
   return `<section class="slide" id="${d.id}"><div class="inner">
+   ${art(d.scene)}
    <div><div class="eyebrow">${d.eyebrow}</div><h1>${d.title}</h1><p class="route">${d.route}</p></div>
    <div class="facts"><div class="fact"><small>里程</small><b>${d.km}</b></div><div class="fact" style="grid-column:span 2"><small>純開車時間</small><b>${d.drive}</b></div><div class="fact wide"><small>今晚住宿</small><b>${d.stay}</b></div></div>
    ${dirLink(d.id)}
    <div><h2>建議時間表</h2><ul class="tl">${tl}</ul></div>
    ${stops ? `<div><h2>景點</h2>${stops}</div>` : ''}
+   ${d.buy ? `<div class="buy"><h2>在${d.buy.place}可以買</h2><ul>${d.buy.items.map(b => `<li><b>${b[0]}</b><span>${b[1]}</span></li>`).join('')}</ul></div>` : ''}
    <div class="note"><b>提醒</b><ul>${d.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
   </div></section>`;
 }
@@ -320,6 +343,7 @@ function info() {
    <div><h2>要看潮汐的三個景點</h2><div class="scroll"><table><thead><tr><th>景點</th><th>日期</th><th>要什麼潮</th></tr></thead><tbody><tr><td>千層餅岩噴水洞</td><td>4/18</td><td>滿潮前後</td></tr><tr><td>隧道海灘</td><td>4/24</td><td>退潮</td></tr><tr><td>摩拉基圓石</td><td>4/25</td><td>退潮</td></tr></tbody></table></div></div>
    ${blk('衣著與行李', ['4 月下旬是深秋，白天 12–18°C，早晚 0–8°C，洋蔥式穿法。','防風防水外套、防滑好走的鞋、毛帽手套。','防蚊液（西海岸沙蠅）、防曬、太陽眼鏡、暈船藥。','轉接頭 Type I（八字型三孔），電壓 230V。'])}
    ${blk('採買與用餐', ['大超市：Woolworths、New World、Pak’nSave，多營業到 21:00–22:00。','自炊站：皇后鎮 3 晚、蒂卡波 2 晚有完整廚房。','小鎮餐廳多在 20:00–20:30 收單，6 人以上建議訂位。','自來水可生飲，餐廳不需小費，幾乎都能刷卡。'])}
+   ${blk('伴手禮帶回台灣', ['紐西蘭沒有旅客退稅，一般商店的 15% 消費稅拿不回來。','免稅額：酒每人 1.5 公升（滿 18 歲），其他物品合計 NT$35,000 以下。','食品合計不超過 6 公斤。蜂蜜、巧克力、餅乾、乳酪可以帶。','肉乾、肉派等含肉食品與新鮮水果一律不能帶，真空包裝也不行。','錠狀與膠囊保健食品每種最多 12 瓶、合計 36 瓶，保留原包裝。','手提液體每件 100 毫升以內：蜂蜜、花生醬、果醬、Marmite 都算，要放託運。'])}
    ${blk('緊急聯絡', ['報警、救護、消防：111','非緊急報案：105','車輛故障：租車公司道路救援，電話在合約與鑰匙圈上。','出發前到外交部領事事務局網站抄下駐紐西蘭辦事處的急難救助電話。'])}
   </div></section>`;
 }
@@ -327,7 +351,7 @@ function info() {
 const swiper = document.getElementById('swiper'), strip = document.getElementById('strip');
 const pages = [{ id:'overview', chip:['總覽',''] }, ...DAYS, { id:'info', chip:['資訊',''] }];
 swiper.innerHTML = overview() + DAYS.map(daySlide).join('') + info();
-strip.innerHTML = pages.map((p, i) => `<button class="chip" type="button" data-i="${i}"><i>${p.chip[0]}</i><small>${p.chip[1] || '&nbsp;'}</small></button>`).join('');
+strip.innerHTML = pages.map((p, i) => `<button class="chip${p.buy ? ' has-buy' : ''}" type="button" data-i="${i}"><i>${p.chip[0]}</i><small>${p.chip[1] || '&nbsp;'}</small></button>`).join('');
 const chips = [...strip.children], slides = [...swiper.children];
 let cur = 0;
 const prevB = document.getElementById('prev'), nextB = document.getElementById('next');
@@ -344,6 +368,7 @@ function go(i, smooth = true) {
 let raf = 0;
 swiper.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(swiper.scrollLeft / swiper.clientWidth); if (i !== cur) mark(i); }); });
 strip.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) go(+b.dataset.i); });
+swiper.addEventListener('click', e => { const j = e.target.closest('[data-go]'); if (j) go(pages.findIndex(p => p.id === j.dataset.go)); });
 prevB.addEventListener('click', () => go(cur - 1)); nextB.addEventListener('click', () => go(cur + 1));
 document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
 
