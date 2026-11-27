@@ -116,9 +116,10 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 .maptitle span{font-family:var(--display);font-size:13px;letter-spacing:.04em;color:var(--muted)}
 .maptoggle{flex:none;align-self:center;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;padding:4px 8px;font:500 12px/1.3 var(--body);cursor:pointer;white-space:nowrap}
 .mapbar.min{display:none}
-.mappick{position:absolute;left:var(--gl);right:var(--gr);bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.mappick b{font-size:13px;width:100%;text-align:center}
-.mappick button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 15px var(--display);font-variant-numeric:tabular-nums;cursor:pointer}
+.mappick{flex:none;display:flex;gap:6px;align-items:center;background:var(--accent-soft);border-bottom:1px solid var(--line);padding:6px max(var(--gr), calc((100% - 680px) / 2 + 16px)) 6px max(var(--gl), calc((100% - 680px) / 2 + 16px));overflow-x:auto;scrollbar-width:none}
+.mappick::-webkit-scrollbar{display:none}
+.mappick b{font-size:13px;white-space:nowrap;margin-right:auto}
+.mappick button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 15px var(--display);font-variant-numeric:tabular-nums;cursor:pointer}
 .mappick button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tripmap{padding:6px}
 .tripmap svg{border-radius:10px;touch-action:manipulation}
@@ -138,7 +139,8 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
-<section class="mapbar" id="mapbar" aria-label="路線圖"><div id="mapHost"></div><div class="mappick" id="mapPick" hidden></div><p class="maptitle"><b>紐西蘭南島自駕 16 天</b><span>2027.04.16 – 05.01</span></p></section>
+<section class="mapbar" id="mapbar" aria-label="路線圖"><div id="mapHost"></div><p class="maptitle"><b>紐西蘭南島自駕 16 天</b><span>2027.04.16 – 05.01</span></p></section>
+<div class="mappick" id="mapPick" hidden></div>
 <nav class="daterow" aria-label="選擇日期">
   <button class="chip infochip" id="infoBtn" type="button"><i>資訊</i><small>&nbsp;</small></button>
   <div class="strip" id="strip"></div>
@@ -462,7 +464,7 @@ function driveTo(stop, instant) {
 let pickK = null;
 function showPick(i) { const box = document.getElementById('mapPick'), id = pages[i].id; if (pickK && !PLACES[pickK].days.includes(id)) pickK = null;
   if (!pickK) { box.hidden = true; return; } const p = PLACES[pickK];
-  box.innerHTML = `<b>${p.zh}住 ${p.n}，要看哪一天？</b>` + p.days.map(d => `<button type="button" data-day="${d}" aria-current="${d === id}">${DAYS.find(x => x.id === d).chip[0]}</button>`).join(''); box.hidden = false; }
+  box.innerHTML = `<b>${p.zh}住 ${p.n}，看哪天？</b>` + p.days.map(d => `<button type="button" data-day="${d}" aria-current="${d === id}">${DAYS.find(x => x.id === d).chip[0]}</button>`).join(''); box.hidden = false; }
 function pickPlace(k) { const ds = PLACES[k].days, id = ds.reduce((m, c) => Math.abs(DSTOP[c] - carStop) < Math.abs(DSTOP[m] - carStop) ? c : m, ds[0]), i = pages.findIndex(p => p.id === id); pickK = ds.length > 1 ? k : null; go(i); showPick(i); }
 
 /* ---------- 版面 ---------- */
@@ -531,7 +533,8 @@ strip.addEventListener('click', e => { const b = e.target.closest('.chip'); if (
 swiper.addEventListener('click', e => { const j = e.target.closest('[data-go]'); if (j) go(pages.findIndex(p => p.id === j.dataset.go)); });
 const mapbar = document.getElementById('mapbar'), mapToggle = document.getElementById('mapToggle');
 function setMin(on) { mapbar.classList.toggle('min', on); mapToggle.innerHTML = on ? '展開<br>地圖' : '收起<br>地圖'; mapToggle.setAttribute('aria-expanded', !on); try { localStorage.setItem('nz27-mapmin', on ? '1' : '0'); } catch (e) {} }
-mapbar.addEventListener('click', e => { const nd = e.target.closest('[data-node]'); if (nd) return pickPlace(nd.dataset.node); const db = e.target.closest('[data-day]'); if (db) go(pages.findIndex(p => p.id === db.dataset.day)); });
+mapbar.addEventListener('click', e => { const nd = e.target.closest('[data-node]'); if (nd) pickPlace(nd.dataset.node); });
+document.getElementById('mapPick').addEventListener('click', e => { const db = e.target.closest('[data-day]'); if (db) go(pages.findIndex(p => p.id === db.dataset.day)); });
 mapToggle.addEventListener('click', () => setMin(!mapbar.classList.contains('min')));
 try { if (localStorage.getItem('nz27-mapmin') === '1') setMin(true); } catch (e) {}
 infoBtn.addEventListener('click', () => go(cur === slides.length - 1 ? 0 : slides.length - 1));
